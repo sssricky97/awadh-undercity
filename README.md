@@ -20,6 +20,9 @@ python3 -m http.server 8000
 ## Deploy
 Static site: point Cloudflare Pages / GitHub Pages at the repo root. No build step needed.
 
+## Phone check
+`cd tools/phone-test && npm install && node test.js` rides to the busiest spots as a slow phone and fails if the game got too heavy. Rules for keeping it smooth: `CLAUDE.md`.
+
 ## Source
 `src/` holds the editable source (`head.html` + `game.js`, joined by `mk.sh` into `index.html`) and dev notes.
 

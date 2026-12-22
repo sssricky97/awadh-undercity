@@ -1,0 +1,361 @@
+{
+ "about": "Major areas (level 1) for data/areas.json. Edit by hand. osm = name of the OSM place to take the position (and outline, if OSM has one) from; at = game [x, z] when OSM has no point (found with find.py) or to override. note says where a hand position came from.",
+ "areas": [
+  {
+   "id": "chowk",
+   "n": "Chowk",
+   "hi": "चौक",
+   "osm": "Chowk"
+  },
+  {
+   "id": "husainabad",
+   "n": "Husainabad",
+   "hi": "हुसैनाबाद",
+   "osm": "Husainabad"
+  },
+  {
+   "id": "thakurganj",
+   "n": "Thakurganj",
+   "hi": "ठाकुरगंज",
+   "osm": "Thakurganj"
+  },
+  {
+   "id": "saadatganj",
+   "n": "Saadatganj",
+   "hi": "सआदतगंज",
+   "osm": "Sadat Ganj",
+   "at": [
+    -3350,
+    -550
+   ],
+   "note": "Centre between the Saadatganj health centres (-3686,-718), (-4401,-705) and the old city, so it reaches toward Chowk (local knowledge)"
+  },
+  {
+   "id": "yahiyaganj",
+   "n": "Yahiyaganj",
+   "hi": "यहियागंज",
+   "osm": "Yahiyaganj"
+  },
+  {
+   "id": "wazirganj",
+   "n": "Wazirganj",
+   "hi": "वज़ीरगंज",
+   "osm": "Wazirganj"
+  },
+  {
+   "id": "aminabad",
+   "n": "Aminabad",
+   "hi": "अमीनाबाद",
+   "osm": "Aminabad"
+  },
+  {
+   "id": "qaisarbagh",
+   "n": "Qaisarbagh",
+   "hi": "कैसरबाग",
+   "osm": "Qaisarbagh"
+  },
+  {
+   "id": "hazratganj",
+   "n": "Hazratganj",
+   "hi": "हज़रतगंज",
+   "osm": "Hazratganj"
+  },
+  {
+   "id": "lalbagh",
+   "n": "Lalbagh",
+   "hi": "लालबाग",
+   "at": [
+    700,
+    620
+   ],
+   "note": "OSM has no point; Lalbagh Methodist Church and the game's AREA list"
+  },
+  {
+   "id": "narhi",
+   "n": "Narhi",
+   "hi": "नरही",
+   "at": [
+    1919,
+    620
+   ],
+   "note": "OSM has no place point; OSM residential 'Narahi' at (1919, 620). A small locality behind Hazratganj: reaches 700 m, the rest goes to its neighbours",
+   "small": 600
+  },
+  {
+   "id": "aishbagh",
+   "n": "Aishbagh",
+   "hi": "ऐशबाग",
+   "at": [
+    -2000,
+    1500
+   ],
+   "note": "Aishbagh station (-2006, 1731) and the game's AREA list"
+  },
+  {
+   "id": "naka-hindola",
+   "n": "Naka Hindola",
+   "hi": "नाका हिंडोला",
+   "osm": "Naka Hindola"
+  },
+  {
+   "id": "charbagh",
+   "n": "Charbagh",
+   "hi": "चारबाग",
+   "osm": "Charbagh"
+  },
+  {
+   "id": "hussainganj",
+   "n": "Hussainganj",
+   "hi": "हुसैनगंज",
+   "osm": "Hussainganj"
+  },
+  {
+   "id": "rajajipuram",
+   "n": "Rajajipuram",
+   "hi": "राजाजीपुरम",
+   "osm": "Rajaji Puram"
+  },
+  {
+   "id": "daliganj",
+   "n": "Daliganj",
+   "hi": "डालीगंज",
+   "at": [
+    -350,
+    -2150
+   ],
+   "note": "OSM has no point; Daliganj station (-240, -2469) and Daliganj Chauraha (-431, -1785)"
+  },
+  {
+   "id": "hasanganj",
+   "n": "Hasanganj",
+   "hi": "हसनगंज",
+   "osm": "Hasan Ganj"
+  },
+  {
+   "id": "nirala-nagar",
+   "n": "Nirala Nagar",
+   "hi": "निराला नगर",
+   "osm": "Nirala Nagar"
+  },
+  {
+   "id": "nishatganj",
+   "n": "Nishatganj",
+   "hi": "निशातगंज",
+   "at": [
+    2670,
+    -1650
+   ],
+   "note": "OSM has no point; Nishatganj stop (2670, -1950)"
+  },
+  {
+   "id": "mahanagar",
+   "n": "Mahanagar",
+   "hi": "महानगर",
+   "osm": "Mahanagar Colony"
+  },
+  {
+   "id": "khadra",
+   "n": "Khadra",
+   "hi": "खदरा",
+   "osm": "Khadra"
+  },
+  {
+   "id": "triveni-nagar",
+   "n": "Triveni Nagar",
+   "hi": "त्रिवेणी नगर",
+   "osm": "Triveni Nagar"
+  },
+  {
+   "id": "aliganj",
+   "n": "Aliganj",
+   "hi": "अलीगंज",
+   "osm": "Aliganj"
+  },
+  {
+   "id": "faizullaganj",
+   "n": "Faizullaganj",
+   "hi": "फैजुल्लागंज",
+   "osm": "Fazullaganj"
+  },
+  {
+   "id": "vikas-nagar",
+   "n": "Vikas Nagar",
+   "hi": "विकास नगर",
+   "osm": "Vikas Nagar"
+  },
+  {
+   "id": "kalyanpur",
+   "n": "Kalyanpur",
+   "hi": "कल्याणपुर",
+   "osm": "Kalyanpur",
+   "r": 2300,
+   "note": "Kept close to its OSM point and Ring Road; the empty land further east is left as outskirts"
+  },
+  {
+   "id": "jankipuram",
+   "n": "Jankipuram",
+   "hi": "जानकीपुरम",
+   "osm": "Jankipuram"
+  },
+  {
+   "id": "jankipuram-extension",
+   "n": "Jankipuram Extension",
+   "hi": "जानकीपुरम विस्तार",
+   "at": [
+    700,
+    -9600
+   ],
+   "note": "OSM has no point; placed north-west of Jankipuram by hand, check in the 2D map"
+  },
+  {
+   "id": "iim",
+   "n": "IIM Lucknow (Prabandh Nagar)",
+   "hi": "आईआईएम लखनऊ (प्रबंध नगर)",
+   "at": [
+    -3184,
+    -9208
+   ],
+   "note": "IIM Lucknow campus in OSM"
+  },
+  {
+   "id": "indira-nagar",
+   "n": "Indira Nagar",
+   "hi": "इंदिरा नगर",
+   "osm": "Indira Nagar"
+  },
+  {
+   "id": "gomti-nagar",
+   "n": "Gomti Nagar",
+   "hi": "गोमती नगर",
+   "osm": "Gomti Nagar",
+   "at": [
+    5600,
+    -300
+   ],
+   "note": "OSM's Gomti Nagar point lies far east; centre set among Vipin, Vipul and Vibhuti Khand so the west part (Fun Republic) is Gomti Nagar. Takes every \"V... Khand\" (Vipul, Virat, Vibhav...) even where the nearest-centre line gave it to Chinhat or Indira Nagar",
+   "claims": "^V[a-z]+ Khand\\b"
+  },
+  {
+   "id": "gomti-nagar-extension",
+   "n": "Gomti Nagar Extension",
+   "hi": "गोमती नगर विस्तार",
+   "osm": "Gomti Nagar Extension"
+  },
+  {
+   "id": "malhaur",
+   "n": "Malhaur",
+   "hi": "मल्हौर",
+   "osm": "Malhaur"
+  },
+  {
+   "id": "chinhat",
+   "n": "Chinhat",
+   "hi": "चिनहट",
+   "osm": "Chinhat"
+  },
+  {
+   "id": "matiyari",
+   "n": "Matiyari",
+   "hi": "मटियारी",
+   "osm": "Matiyari"
+  },
+  {
+   "id": "cantonment",
+   "n": "Cantonment (Sadar)",
+   "hi": "छावनी (सदर)",
+   "at": [
+    1300,
+    3300
+   ],
+   "note": "Real outline: OSM's military land 'Lucknow Cantonment'. Centre at Sadar",
+   "land": "Lucknow Cantonment"
+  },
+  {
+   "id": "alambagh",
+   "n": "Alambagh",
+   "hi": "आलमबाग",
+   "osm": "Alambagh"
+  },
+  {
+   "id": "manak-nagar",
+   "n": "Manak Nagar",
+   "hi": "मानक नगर",
+   "osm": "Manak Nagar"
+  },
+  {
+   "id": "krishna-nagar",
+   "n": "Krishna Nagar",
+   "hi": "कृष्णा नगर",
+   "osm": "Krishna Nagar"
+  },
+  {
+   "id": "ashiyana",
+   "n": "Ashiyana",
+   "hi": "आशियाना",
+   "osm": "Ashiyana"
+  },
+  {
+   "id": "transport-nagar",
+   "n": "Transport Nagar",
+   "hi": "ट्रांसपोर्ट नगर",
+   "osm": "Transport Nagar"
+  },
+  {
+   "id": "telibagh",
+   "n": "Telibagh",
+   "hi": "तेलीबाग",
+   "osm": "Telibagh",
+   "r": 2300
+  },
+  {
+   "id": "vrindavan-colony",
+   "n": "Vrindavan Colony",
+   "hi": "वृंदावन कॉलोनी",
+   "osm": "Vrindavan Colony"
+  },
+  {
+   "id": "amausi",
+   "n": "Amausi",
+   "hi": "अमौसी",
+   "osm": "Amausi"
+  },
+  {
+   "id": "balaganj",
+   "n": "Balaganj",
+   "hi": "बालागंज",
+   "osm": "Balaganj"
+  },
+  {
+   "id": "dubagga",
+   "n": "Dubagga",
+   "hi": "दुबग्गा",
+   "osm": "Dubagga"
+  },
+  {
+   "id": "basant-kunj",
+   "n": "Basant Kunj",
+   "hi": "बसंत कुंज",
+   "osm": "Vasant Kunj",
+   "note": "OSM spells it Vasant Kunj; Rashtra Prerna Sthal is here"
+  },
+  {
+   "id": "sushant-golf-city",
+   "n": "Sushant Golf City",
+   "hi": "सुशांत गोल्फ़ सिटी",
+   "osm": "Sushant Golf City",
+   "note": "Shaheed Path malls (Lulu, Phoenix Palassio). Kept close to Shaheed Path; the farmland around is outskirts",
+   "r": 2300
+  }
+ ],
+ "subs": [
+  {
+   "n": "Kapoorthala",
+   "hi": "कपूरथला",
+   "at": [
+    1700,
+    -3250
+   ],
+   "note": "Commercial hub (OSM landuse=commercial) round Kapoorthala Chauraha, inside Aliganj/Mahanagar"
+  }
+ ]
+}

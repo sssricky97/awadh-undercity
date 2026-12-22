@@ -308,3 +308,31 @@ s=open('/home/claude/game/game.js').read()
 r("if(!jumpStep(dt,gy,sp)){trickSettle(dt);gy-=gaddha(dt,sp);const dy=gy-P.y;","if(!jumpStep(dt,gy,sp)){trickSettle(dt);gy-=gaddha(dt,sp);let lp=0,lz=0;if(LMG.length&&!P.fl&&lmHas(P.x,P.z)){const s=Math.sin(P.h)*.62,c=Math.cos(P.h)*.62,a=ground(P.x+s,P.z+c,P.y),b=ground(P.x-s,P.z-c,P.y);if(Math.abs(a-gy)<.85&&Math.abs(b-gy)<.85&&a>-1&&b>-1){lp=Math.atan2(a-b,1.24);if(Math.abs(a-b)>.1){gy=Math.max(gy-.05,(a+b)/2+.03);lz=1}}}P.lp=damp(P.lp||0,lp,13,dt);if(lz&&P.y<gy-.1&&gy-P.y<1.7)P.y=Math.max(P.y,Math.min(gy-.1,P.y+5*dt));const dy=gy-P.y;")
 r("P.vy=0}}}P.ap=J.ap;","P.vy=0}}}else P.lp=0;P.ap=J.ap+(P.lp||0);")
 open('/home/claude/game/game.js','w').write(s)
+# ---------- Chhota Imambara: courtyard, tank, tombs, gate, bazaar road in front ----------
+s=open('/home/claude/game/game.js').read()
+r("['nadi','',-1760,-2200]]","['nadi','',-1760,-2200],['chbag','',-2540,-2314]]")
+r("const iZone=(x,z)=>{","""const ChU=(x,z)=>[(x+2574)*.906+(z+2238)*.423,(x+2574)*.423-(z+2238)*.906],ChW=(a,b)=>[-2574+a*.906+b*.423,-2238+a*.423-b*.906],chIn=(x,z,p)=>{if(x<-2720||x>-2400||z<-2470||z>-2160)return false;const[a,b]=ChU(x,z);return Math.abs(a)<64+p&&b>-26-p&&b<149+p};
+const chTr=(x,z)=>{if(x<-2720||x>-2400||z<-2470||z>-2160)return false;const[a,b]=ChU(x,z);if(Math.abs(a)<13&&b>140&&b<180)return true;if(!(Math.abs(a)<64&&b>-28&&b<149))return false;return!(Math.abs(a)>49&&Math.abs(a)<60&&b>44&&Math.sin(a*5.1+b*2.3)>.1)};
+const iZone=(x,z)=>{if(chIn(x,z,5))return true;{if(x>-2720&&x<-2400&&z>-2470&&z<-2160){const[a,b]=ChU(x,z);if(Math.abs(a)<34&&b>140&&b<181)return true}}""")
+r("t.t=t.t.filter(q=>!(kIn(","t.t=t.t.filter(q=>!(q[0]!==3&&chTr(q[1],q[2])||q[0]===3&&chIn(q[1],q[2],0)||kIn(")
+r("const hPave=(x,z)=>{","const hPave=(x,z)=>{if(chIn(x,z,0)){const[a,b]=ChU(x,z);return Math.abs(a)<17||b<44||b>126}")
+r("       if(up_){vec2 iq=vWP.xz-vec2(-1714.,-1727.);","""       if(up_&&(abs(L-24.)<.4||abs(L-25.)<.4)){vec2 cq=vWP.xz-vec2(-2574.,-2238.);float qx=abs(dot(cq,vec2(.906,.423))),qy=dot(cq,vec2(.423,-.906));
+         if(qx<62.&&qy>-24.&&qy<146.){bool lw=qx>14.5&&qy>40.&&qy<124.;if(lw&&L<24.5){L=25.;uT*=1.5;}else if(!lw){uT*=L<24.5?3.:2.;L=33.;}}
+         else if(qx<66.&&qy>-28.&&qy<182.&&L<24.5){L=33.;uT*=3.;}}
+       if(up_){vec2 iq=vWP.xz-vec2(-1714.,-1727.);""")
+r("['Naya Pakka Pul',-1800,-2163,-1742,-2190]];const BI=STARTS.length-3;","['Naya Pakka Pul',-1800,-2163,-1742,-2190],['Chhota Imambara',-2466,-2362,-2512,-2371]];const BI=STARTS.length-4;")
+r("const b=o.pop(),a=o.pop();o.splice(1,0,a,b);","const c=o.pop(),b=o.pop(),a=o.pop();o.splice(1,0,a,b,c);")
+r("18:'rumi',19:'rumi'}","18:'rumi',19:'rumi',20:'clock'}")
+r("'Chhota Imambara',-2574,-2238,[-2530,-2300],","'Chhota Imambara',-2574,-2238,[-2509,-2379],")
+r("F=f=>f===3?KW:","F=f=>f===4?ChW:f===3?KW:")
+r("[9,75,-8.3,-5,0,3,.16]],","[9,75,-8.3,-5,0,3,.16],[8,13,42,122,0,4,.05],[-13,-8,42,122,0,4,.05],[-22,22,30,39,0,4,.04],[-12,12,127,141,0,4,.04],[-50,50,151,152.8,0,4,.14],[-50,50,163.6,165.4,0,4,.14]],")
+r("16,16,16,17][i%28]","16,16,16,17,18,19,20,21,22,22,23,23][i%36]")
+r("(a[5]===1||a[5]===3||","(a[5]===1||a[5]>2||")
+r("const[pu,pv]=p.f===3?U3:","const[pu,pv]=p.f===4?U4:p.f===3?U3:")
+r("U3=kUV(P.x,P.z),bs=","U3=kUV(P.x,P.z),U4=ChU(P.x,P.z),bs=")
+r("const N=coarse?132:300;for(","const N=coarse?165:380;for(")
+r("Math.hypot(P.x+1450,P.z+1990)),on=","Math.hypot(P.x+1450,P.z+1990),Math.hypot(P.x+2525,P.z+2340)),on=")
+r("{const K=(t,o,k)=>{","for(const[a,b,k]of[[-34,152,4],[-28,152,1],[-20,152,6],[22,152,5],[29,152,2],[37,152,3],[-36,164.4,0],[34,164.4,7],[41,164.4,4]]){const[x,z]=ChW(a,b),c=ChW(a,158),h=Math.atan2(c[0]-x,c[1]-z)+Math.PI/2;HL.S.push([a,b,b<158?-1:1,4]);ST.push({x,z,h,k,c:CART[k%6],hw:.5,hl:1,ok:true,y:.14})}\n  {const K=(t,o,k)=>{")
+r("p.y=p.f===3?.16:p.f?.12:.03;","p.y=p.f===3?.16:p.f===4?.14:p.f?.12:.03;")
+r("Object.assign(window.LR,{KW,","Object.assign(window.LR,{ChW,ChU,KW,")
+open('/home/claude/game/game.js','w').write(s)

@@ -1,0 +1,114 @@
+{
+  "rule": "Real names for heritage monuments, government buildings, roads and areas. Local nicknames and plain descriptive names that people use are fine when they are not a business's brand (Hathi Park, Fun Mall, Dino Park); they keep the game relatable. Never a brand name or a near-copy (Fun Republic, Lulu, Phoenix, Tunday...). Shops and restaurants get invented names. Names marked 'allow' are deliberate and skipped by names_check.py; every other name is checked against all OSM names in the map box.",
+  "landmarks": {
+    "fun": {
+      "n": "Fun Mall",
+      "hi": "फ़न मॉल",
+      "kind": "mall",
+      "area": "Gomti Nagar",
+      "allow": "how people in Lucknow refer to the mall; not the brand name"
+    },
+    "mega": {
+      "n": "Awadh Mega Mall",
+      "hi": "अवध मेगा मॉल",
+      "kind": "mall",
+      "area": "Shaheed Path",
+      "allow": "Ricky's invented name; Awadh is the region's name"
+    },
+    "hathi": {
+      "n": "Hathi Park",
+      "hi": "हाथी पार्क",
+      "kind": "memorial park with stone elephants",
+      "area": "Gomti Nagar",
+      "allow": "local nickname, not an official or brand name"
+    },
+    "prerna": {
+      "n": "Prerna Sthal",
+      "hi": "प्रेरणा स्थल",
+      "kind": "memorial garden with bronze statues",
+      "area": "Hardoi Road",
+      "allow": "government memorial; public places keep real names. Statues must not look like real leaders"
+    },
+    "dino": {
+      "n": "Dino Park",
+      "hi": "डिनो पार्क",
+      "kind": "dinosaur park",
+      "area": "Janeshwar Mishra Park, Gomti Nagar Extension",
+      "allow": "plain description of what it is"
+    }
+  },
+  "shops": [
+    {
+      "n": "Galawati Ghar",
+      "hi": "गलावटी घर",
+      "kind": "kebab",
+      "area": "Aminabad"
+    },
+    {
+      "n": "Seekh Corner",
+      "hi": "सीख कॉर्नर",
+      "kind": "kebab",
+      "area": "Chowk"
+    },
+    {
+      "n": "Degchi Biryani",
+      "hi": "देगची बिरयानी",
+      "kind": "biryani",
+      "area": "Chowk"
+    },
+    {
+      "n": "Awadhi Handi",
+      "hi": "अवधी हांडी",
+      "kind": "biryani",
+      "area": "Aminabad"
+    },
+    {
+      "n": "Sawera Rasoi",
+      "hi": "सवेरा रसोई",
+      "kind": "nihari",
+      "area": "Chowk"
+    },
+    {
+      "n": "Barfila Kulfi Ghar",
+      "hi": "बर्फ़ीला कुल्फ़ी घर",
+      "kind": "kulfi",
+      "area": "Aminabad"
+    },
+    {
+      "n": "Tokri Chaat Bhandar",
+      "hi": "टोकरी चाट भंडार",
+      "kind": "chaat",
+      "area": "Hazratganj"
+    },
+    {
+      "n": "Chatkara Chaat Ghar",
+      "hi": "चटकारा चाट घर",
+      "kind": "chaat",
+      "area": "Hazratganj"
+    },
+    {
+      "n": "Kulhad Chai Adda",
+      "hi": "कुल्हड़ चाय अड्डा",
+      "kind": "tea",
+      "area": "Lalbagh"
+    },
+    {
+      "n": "Mithas Mishthan",
+      "hi": "मिठास मिष्ठान",
+      "kind": "sweets",
+      "area": "Chowk"
+    },
+    {
+      "n": "Purani Coffee Baithak",
+      "hi": "पुरानी कॉफ़ी बैठक",
+      "kind": "coffee",
+      "area": "Hazratganj"
+    },
+    {
+      "n": "Daalan Thaal",
+      "hi": "दालान थाल",
+      "kind": "mughlai",
+      "area": "Lalbagh"
+    }
+  ]
+}

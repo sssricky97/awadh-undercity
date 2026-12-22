@@ -1,0 +1,164 @@
+{
+  "about": "Real position of each game landmark (LMN in src/game.js), taken from OSM with find.py. osm = the OSM object used. note = how the game's place maps to a real one.",
+  "real": {
+    "rumi": {
+      "n": "Rumi Darwaza",
+      "osm": "n Bara Imambara Rumi Gate",
+      "ll": [
+        26.87122,
+        80.91298
+      ]
+    },
+    "clock": {
+      "n": "Husainabad Clock Tower",
+      "osm": "w214215447",
+      "ll": [
+        26.874,
+        80.90801
+      ]
+    },
+    "bara": {
+      "n": "Bara Imambara",
+      "osm": "w212500740",
+      "ll": [
+        26.8687,
+        80.91265
+      ]
+    },
+    "asfi": {
+      "n": "Asafi Mosque",
+      "osm": "inside the Bara Imambara complex",
+      "ll": [
+        26.8695,
+        80.91245
+      ],
+      "note": "approximate: west side of the Bara Imambara courtyard"
+    },
+    "chhota": {
+      "n": "Chhota Imambara",
+      "osm": "w214212792",
+      "ll": [
+        26.87368,
+        80.90465
+      ]
+    },
+    "residency": {
+      "n": "Residency",
+      "osm": "w212503402",
+      "ll": [
+        26.86163,
+        80.92564
+      ]
+    },
+    "lu": {
+      "n": "Lucknow University",
+      "osm": "w212818836",
+      "ll": [
+        26.86543,
+        80.93554
+      ],
+      "note": "campus centre in OSM; the campus is about 1 km across, so the game point may still be on campus"
+    },
+    "chhatar": {
+      "n": "Chhatar Manzil",
+      "osm": "n9491660188",
+      "ll": [
+        26.85869,
+        80.93239
+      ]
+    },
+    "stadium": {
+      "n": "KD Singh Babu Stadium",
+      "osm": "w121392248",
+      "ll": [
+        26.85538,
+        80.93768
+      ]
+    },
+    "cathedral": {
+      "n": "St Joseph's Cathedral",
+      "osm": "w212818841",
+      "ll": [
+        26.85034,
+        80.94277
+      ]
+    },
+    "gpo": {
+      "n": "GPO Lucknow",
+      "osm": "w643953621",
+      "ll": [
+        26.84456,
+        80.94559
+      ]
+    },
+    "vidhan": {
+      "n": "Vidhan Sabha",
+      "osm": "w469589299",
+      "ll": [
+        26.84367,
+        80.9441
+      ]
+    },
+    "hathi": {
+      "n": "Ambedkar Memorial Park",
+      "osm": "w211343722",
+      "ll": [
+        26.84728,
+        80.97665
+      ],
+      "note": "the game's 'Hathi Park' (stone elephants, pillars, two domes) is Ambedkar Memorial Park"
+    },
+    "dino": {
+      "n": "Janeshwar Mishra Park (dinosaur park)",
+      "osm": "w508418521",
+      "ll": [
+        26.83634,
+        80.99041
+      ],
+      "note": "Lucknow's real dinosaur park is inside Janeshwar Mishra Park; the game calls it Dino Park"
+    },
+    "prerna": {
+      "n": "Rashtra Prerna Sthal",
+      "osm": "w1462556400",
+      "ll": [
+        26.89573,
+        80.87874
+      ],
+      "note": "the game's 'three tall bronze statues' are at Rashtra Prerna Sthal, Hardoi Road"
+    },
+    "mega": {
+      "n": "Lulu Mall / Phoenix Palassio",
+      "osm": "w1108297857",
+      "ll": [
+        26.8086,
+        81.01243
+      ],
+      "note": "'Awadh Mega Mall' is an invented name; the city's biggest malls are on Shaheed Path"
+    },
+    "fun": {
+      "n": "Fun Republic Mall",
+      "osm": "w390999298",
+      "ll": [
+        26.85821,
+        80.97613
+      ]
+    },
+    "airport": {
+      "n": "Chaudhary Charan Singh Airport, Terminal 3",
+      "osm": "aeroway=terminal (Terminal 3)",
+      "ll": [
+        26.76484,
+        80.87906
+      ],
+      "note": "the game's terminal stands on Terminal 3"
+    },
+    "station": {
+      "n": "Lucknow Charbagh Station (building)",
+      "osm": "w101225610",
+      "ll": [
+        26.83109,
+        80.92377
+      ]
+    }
+  }
+}

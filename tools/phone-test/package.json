@@ -1,0 +1,6 @@
+{
+  "name": "phone-test",
+  "private": true,
+  "description": "Checks how heavy the game is on a phone: triangles and draws at the busiest spots, and frames that stall.",
+  "dependencies": { "puppeteer-core": "^23.0.0" }
+}

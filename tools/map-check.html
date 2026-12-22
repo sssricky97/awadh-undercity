@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Awadh Undercity: map check</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<style>
+  :root{--ink:#1c1418;--plate:#fffdf6;--red:#c9203a;--gold:#ffc21a;--teal:#0c5d66}
+  html,body{height:100%;margin:0;font:14px/1.4 system-ui,sans-serif;color:var(--ink)}
+  #map{position:fixed;inset:0}
+  .panel{position:fixed;z-index:1000;background:var(--plate);border:2px solid var(--ink);border-radius:10px;padding:10px 12px;box-shadow:0 3px 0 var(--ink)}
+  #top{left:12px;top:12px;max-width:min(360px,calc(100vw - 24px))}
+  #top h1{margin:0 0 4px;font-size:17px}
+  #top p{margin:0 0 8px;color:#4a4044}
+  #top label{display:flex;align-items:center;gap:8px;margin:3px 0;cursor:pointer}
+  #top input[type=range]{width:120px}
+  .sw{display:inline-block;width:22px;height:0;border-top:4px solid}
+  .box{display:inline-block;width:16px;height:12px;border:2px solid var(--ink)}
+  #stats{margin-top:8px;padding-top:8px;border-top:1px solid #ddd;font-variant-numeric:tabular-nums;color:#4a4044}
+  #find{width:100%;box-sizing:border-box;font:inherit;padding:6px 8px;border:2px solid var(--ink);border-radius:6px;margin:4px 0 6px}
+  .lbl{background:none;border:0;box-shadow:none;font-weight:700;color:var(--ink);text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff;text-align:center;line-height:1.15;white-space:nowrap}
+  .lbl small{display:block;font-weight:600;font-size:12px}
+  .lbl.approx{font-style:italic}
+  .mk{font-weight:700;font-size:12px;padding:1px 6px;border-radius:5px;box-shadow:none}
+  .mk.game{background:#c9203a;color:#fff;border-color:#c9203a}.mk.real{background:#2f9e44;color:#fff;border-color:#2f9e44}
+  .mk small{font-weight:500;opacity:.85}
+  .mk::before{display:none}
+  .leaflet-popup-content{font-size:13px;line-height:1.45}
+  .leaflet-popup-content b{font-size:15px}
+  .tag{display:inline-block;border-radius:4px;padding:0 6px;font-size:12px;font-weight:700}
+  .tag.osm{background:#0c5d66;color:#fff}.tag.approx{background:#ffc21a}
+  @media (max-width:600px){#top p{display:none}}
+</style>
+</head>
+<body>
+<div id="map" role="application" aria-label="Map of Lucknow with game areas and roads"></div>
+<section class="panel" id="top">
+  <h1>Lucknow map check</h1>
+  <p>The game's areas and main roads over the real map. Solid border = real OSM line; dashed = approximate (to be corrected, #8).</p>
+  <input id="find" type="search" placeholder="Find an area or road…" aria-label="Find an area or road">
+  <label><input type="checkbox" data-l="areas" checked> Major areas <span class="box" style="background:#ffc21a55"></span></label>
+  <label><input type="checkbox" data-l="small"> Small places (phase 2) <span class="box" style="border-style:dotted"></span></label>
+  <label><input type="checkbox" data-l="roads" checked> New main roads <span class="sw" style="border-color:#c9203a"></span><span class="sw" style="border-color:#e87400"></span><span class="sw" style="border-color:#0c5d66"></span></label>
+  <label><input type="checkbox" data-l="core"> Core roads (Ricky's city) <span class="sw" style="border-color:#555"></span></label>
+  <label><input type="checkbox" data-l="joins"> Joins to the core <span class="box" style="border-radius:50%;background:#2f9e44"></span></label>
+  <label><input type="checkbox" data-l="water" checked> Gomti, lakes, canals (real) <span class="box" style="background:#4aa3df;border-color:#1f6fa8"></span></label>
+  <label><input type="checkbox" data-l="gameriver" checked> River in the game now <span class="box" style="border-color:#0b1020;border-style:dashed"></span></label>
+  <label><input type="checkbox" data-l="marks" checked> Landmarks: game <span class="box" style="border-radius:50%;background:#c9203a"></span> vs real <span class="box" style="border-radius:50%;background:#2f9e44"></span></label>
+  <label><input type="checkbox" data-l="frame" checked> Map box and core box</label>
+  <label>Area colour <input id="op" type="range" min="0" max="0.6" step="0.05" value="0.25" aria-label="Area colour strength"></label>
+  <div id="stats">Loading…</div>
+</section>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script>
+// Same conversion as src/map/proj.py: game metres, x east, z south.
+const LAT0=26.85301,LON0=80.92999,KX=111320*Math.cos(26.855*Math.PI/180),KZ=110574;
+const ll=(x,z)=>[LAT0-z/KZ,LON0+x/KX];
+const ring=f=>{const o=[];for(let i=0;i<f.length;i+=2)o.push(ll(f[i],f[i+1]));return o};
+const len=f=>{let s=0;for(let i=2;i<f.length;i+=2)s+=Math.hypot(f[i]-f[i-2],f[i+1]-f[i-1]);return s};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+const hue=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%360;return h};
+const area=parts=>{let a=0;for(const p of parts){for(const[k,r]of p.entries()){let s=0;for(let i=0;i<r.length;i+=2){const j=(i+2)%r.length;s+=r[i]*r[j+1]-r[j]*r[i+1]}a+=(k?-1:1)*Math.abs(s)/2}}return a/1e6};
+
+const map=L.map('map',{preferCanvas:true,zoomControl:false});
+{const h=location.hash.slice(1).split('/').map(Number);if(h.length===3&&h.every(isFinite))map.setView([h[1],h[2]],h[0]);else map.setView(ll(1500,0),12)}
+map.on('moveend',()=>{const c=map.getCenter();history.replaceState(null,'',`#${map.getZoom()}/${c.lat.toFixed(5)}/${c.lng.toFixed(5)}`)});
+L.control.zoom({position:'bottomright'}).addTo(map);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'Map data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
+const layers={areas:L.layerGroup(),labels:L.layerGroup(),small:L.layerGroup(),roads:L.layerGroup(),core:L.layerGroup(),joins:L.layerGroup(),frame:L.layerGroup(),water:L.layerGroup(),gameriver:L.layerGroup(),marks:L.layerGroup()};
+const index=[];let op=.25;const areaPolys=[];
+
+Promise.all(['../data/areas.json','../data/roads.json','../data/city.json','../data/water.json','../data/landmarks.json'].map(u=>fetch(u).then(r=>{if(!r.ok)throw new Error(u+' '+r.status);return r.json()}))).then(([A,R,C,W,M])=>{
+  // landmarks: where the game puts them (red) and where they really are (green)
+  let wrong=0;
+  for(const m of M.landmarks){
+    const g=ll(...m.game),txt=`<b>${esc(m.n)}</b> (game)<br>${m.real?`Real: ${esc(m.real_n)}<br><b>${m.ok?'In the right place':'Off by '+(m.off/1000).toFixed(m.off<1000?2:1)+' km'}</b>`:'No real match found'}${m.note?`<br><i>${esc(m.note)}</i>`:''}`;
+    const show=!m.ok;  // label the ones in the wrong place; the rest show their name on hover
+    const gm=L.circleMarker(g,{radius:7,color:'#fff',weight:2,fillColor:'#c9203a',fillOpacity:1}).bindPopup(txt)
+      .bindTooltip(`${esc(m.n)} <small>(game)</small>`,{permanent:show,direction:'left',className:'mk game'}).addTo(layers.marks);
+    let rm=null;
+    if(m.real){const r=ll(...m.real);
+      rm=L.circleMarker(r,{radius:7,color:'#fff',weight:2,fillColor:'#2f9e44',fillOpacity:1}).bindPopup(`<b>${esc(m.real_n)}</b> (real, OSM)<br>Game calls it: ${esc(m.n)}${m.ok?'':'<br>Game puts it '+(m.off/1000).toFixed(1)+' km away'}`)
+        .bindTooltip(`${esc(m.real_n)} <small>(real)</small>`,{permanent:show,direction:'right',className:'mk real'}).addTo(layers.marks)}
+    index.unshift({n:m.n+' '+(m.real_n||''),go:()=>{if(rm&&!m.ok){map.fitBounds(L.latLngBounds([g,rm.getLatLng()]),{paddingTopLeft:[(innerWidth>700?document.getElementById('top').offsetWidth:0)+40,80],paddingBottomRight:[220,80]})}else map.setView(g,16);gm.openPopup()}});
+    if(!m.real)continue;
+    const r=rm.getLatLng();
+    if(!m.ok){wrong++;L.polyline([g,r],{color:'#c9203a',weight:2,dashArray:'6 5'}).bindPopup(txt).addTo(layers.marks)}
+  }
+  // water: the real Gomti (OSM), lakes, canals, riverfront park; and the river the game has today (city.json)
+  for(const p of W.river)L.polygon(p.map(ring),{color:'#1f6fa8',weight:1,fillColor:'#4aa3df',fillOpacity:.75}).bindPopup('<b>Gomti</b> (real, OSM water area)').addTo(layers.water);
+  for(const l of W.lakes)L.polygon(l.parts.map(p=>p.map(ring)),{color:'#1f6fa8',weight:1,fillColor:'#4aa3df',fillOpacity:.75}).bindPopup(`<b>${esc(l.n)}</b>`).addTo(layers.water);
+  for(const c of W.canals)L.polyline(ring(c.line),{color:'#4aa3df',weight:2}).bindPopup(`<b>${esc(c.n||'Canal')}</b>`).addTo(layers.water);
+  for(const k of W.parks){const pk=L.polygon(k.parts.map(p=>p.map(ring)),{color:'#2f9e44',weight:2,fillColor:'#2f9e44',fillOpacity:.3}).bindPopup(`<b>${esc(k.n)}</b> (real, OSM)`).addTo(layers.water);
+    L.marker(pk.getBounds().getCenter(),{icon:L.divIcon({className:'lbl',html:esc(k.n),iconSize:null}),interactive:false}).addTo(layers.water);index.push({n:k.n,go:()=>{map.fitBounds(pk.getBounds());pk.openPopup()}})}
+  for(const r of C.river)L.polygon(ring(r),{color:'#0b1020',weight:2,dashArray:'5 4',fill:false}).bindPopup('<b>River in the game now</b> (Ricky\'s city.json). Compare with the blue real water.').addTo(layers.gameriver);
+  const gf=C.names.indexOf('Gomti Riverfront');
+  for(const e of C.edges)if(e[3]===gf&&gf>0)L.polyline(ring(e[6]),{color:'#b01468',weight:4}).bindPopup('<b>"Gomti Riverfront" road in the game</b><br>Part of the real riverfront: the Gomti riverfront runs about 8 km along both banks. The green park is one piece of it.').addTo(layers.gameriver);
+  // frame
+  const [x0,z0,x1,z1]=A.box,[c0,d0,c1,d1]=R.core;
+  L.rectangle([ll(x0,z1),ll(x1,z0)],{color:'#1c1418',weight:2,fill:false,dashArray:'8 6',interactive:false}).addTo(layers.frame);
+  L.rectangle([ll(c0,d1),ll(c1,d0)],{color:'#0c5d66',weight:2,fill:false,interactive:false}).addTo(layers.frame);
+  // areas
+  for(const a of A.areas){
+    const big=a.lv===1,h=hue(a.id),col=`hsl(${h} 70% 45%)`;
+    const shape=L.polygon(a.parts.map(p=>p.map(ring)),{color:big?col:'#555',weight:big?(a.src==='osm'?3:2):1,dashArray:a.src==='approx'?'6 5':(big?null:'2 4'),fillColor:col,fillOpacity:big?op:.08});
+    const km=area(a.parts);
+    shape.bindPopup(`<b>${esc(a.n)}</b> ${esc(a.hi)}<br><span class="tag ${a.src}">${a.src==='osm'?'real OSM line':'approximate line'}</span> level ${a.lv}<br>${km.toFixed(2)} km²${a.in?`<br>inside: ${esc(a.in)}`:''}${a.note?`<br><i>${esc(a.note)}</i>`:''}<br><small>id ${esc(a.id)} · centre x ${a.c[0]}, z ${a.c[1]}</small>`);
+    if(big){shape.addTo(layers.areas);areaPolys.push(shape);
+      L.marker(ll(...a.c),{icon:L.divIcon({className:'lbl'+(a.src==='approx'?' approx':''),html:`${esc(a.n)}<small>${esc(a.hi)}</small>`,iconSize:null}),interactive:false,keyboard:false}).addTo(layers.labels)}
+    else shape.addTo(layers.small);
+    index.push({n:a.n+' '+a.hi,go:()=>{map.fitBounds(shape.getBounds());shape.openPopup()}});
+  }
+  for(const p of A.points){L.circleMarker(ll(...p.c),{radius:3,color:'#555',weight:1,fillOpacity:.8}).bindPopup(`<b>${esc(p.n)}</b> ${esc(p.hi)}<br>${esc(p.kind)}, level 2<br>inside: ${esc(p.in||'outskirts')}`).addTo(layers.small)}
+  // new roads
+  const RC=['#c9203a','#e87400','#0c5d66'],RW=[4,3,2],RN=['motorway / trunk / primary','secondary','tertiary'];
+  let km=[0,0,0];
+  for(const e of R.edges){const[c,o,w,n,a,b,f,fl]=e,l=len(f);km[c]+=l/1000;const name=R.names[n],hi=R.names_hi[n];
+    const ln=L.polyline(ring(f),{color:RC[c],weight:RW[c],opacity:.9,dashArray:fl&4?'4 4':null});
+    ln.bindPopup(`<b>${esc(name||'(no name)')}</b> ${esc(hi)}<br>class ${c}: ${RN[c]}<br>width ${w} m${o?', one-way':''}${fl&1?', bridge':''}${fl&2?', flyover':''}${fl&4?', underpass':''}<br>this piece ${Math.round(l)} m`);
+    ln.addTo(layers.roads);if(name)index.push({n:name+' '+hi,go:()=>{map.fitBounds(ln.getBounds());ln.openPopup()}})}
+  // core roads (Ricky's city.json)
+  for(const e of C.edges){L.polyline(ring(e[6]),{color:'#555',weight:e[0]<2?2:1,opacity:.7,interactive:false}).addTo(layers.core)}
+  for(const[k,ei,s,d]of R.joins){L.circleMarker(ll(...R.nodes[k]),{radius:4,color:'#2f9e44',weight:2,fillOpacity:.9}).bindPopup(`Join to core road #${ei}<br>${s} m along it, gap ${d} m`).addTo(layers.joins)}
+  const osm=A.areas.filter(a=>a.lv===1&&a.src==='osm').length,big=A.areas.filter(a=>a.lv===1).length;
+  document.getElementById('stats').innerHTML=`${big} major areas (${osm} real OSM lines, ${big-osm} approximate)<br>${A.areas.length-big} small outlines, ${A.points.length} small places<br>New roads: ${Math.round(km[0])} / ${Math.round(km[1])} / ${Math.round(km[2])} km by class<br>Landmarks in the wrong place: ${wrong} of ${M.landmarks.length} (red dashed lines)<br>OSM data from ${esc(A.fetched)}`;
+  for(const k of['water','areas','labels','roads','gameriver','marks','frame'])layers[k].addTo(map);
+  if(find.value)go();
+}).catch(err=>{document.getElementById('stats').textContent='Could not load the map data: '+err.message+'. Serve the repo over http (python3 -m http.server) and open /tools/map-check.html.'});
+
+for(const cb of document.querySelectorAll('[data-l]'))cb.addEventListener('change',()=>{const k=cb.dataset.l,on=cb.checked;const g=[layers[k]];if(k==='areas')g.push(layers.labels);for(const l of g)on?l.addTo(map):map.removeLayer(l)});
+document.getElementById('op').addEventListener('input',e=>{op=+e.target.value;for(const p of areaPolys)p.setStyle({fillOpacity:op})});
+const find=document.getElementById('find');
+const go=()=>{const q=find.value.trim().toLowerCase();if(!q)return;const hit=index.find(i=>i.n.toLowerCase().includes(q));if(hit){hit.go();find.style.borderColor=''}else find.style.borderColor='#c9203a'};
+find.addEventListener('change',go);find.addEventListener('keydown',e=>{if(e.key==='Enter')go()});
+if(new URLSearchParams(location.search).get('find')){find.value=new URLSearchParams(location.search).get('find')}
+map.on('zoomend',()=>{const z=map.getZoom();document.querySelectorAll('.lbl').forEach(el=>el.style.fontSize=z<12?'11px':z<14?'13px':'15px')});
+</script>
+</body>
+</html>

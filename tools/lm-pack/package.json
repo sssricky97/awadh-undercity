@@ -1,0 +1,7 @@
+{
+  "name": "lm-pack",
+  "private": true,
+  "type": "module",
+  "description": "Packs data/lm_*.json landmark models into smaller data/lm_*.mbin files (meshopt + gzip).",
+  "dependencies": { "meshoptimizer": "0.22.0" }
+}
