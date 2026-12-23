@@ -15,11 +15,15 @@ const b64 = s => { const b = Buffer.from(s, 'base64'); return new Uint8Array(b.b
 // Lighter versions for far away: only another triangle list over the same points (a few kB).
 // Points of one texture layer and facing that share a cell become one, then flat areas are thinned.
 const LODS = [.6, 1.6];   // cell in metres: mid distance, far
-export function lighter(P, N, L, I, cell) {
+// Colours are kept apart as well, or a black sign board would melt into its gold frame; lit letters (alpha above .87) get cells
+// small enough to stay readable.
+export function lighter(P, N, L, I, cell, C) {
+  const tint = v => { const r = C[v * 4], g = C[v * 4 + 1], b = C[v * 4 + 2], m = Math.max(r, g, b, 1); return m < 40 ? 'k' : Math.round(r / m * 5) * 100 + Math.round(g / m * 5) * 10 + Math.round(b / m * 5) };
+  const lit = v => L[v] === 30 && C[v * 4 + 3] > 222;
   const n = L.length, key = new Map(), cid = new Int32Array(n), sum = [];
   const face = v => { const x = N[v * 3], y = N[v * 3 + 1], z = N[v * 3 + 2], a = Math.abs(x), b = Math.abs(y), c = Math.abs(z); return b > a && b > c ? (y > 0 ? 0 : 1) : a > c ? (x > 0 ? 2 : 3) : (z > 0 ? 4 : 5) };
   for (let v = 0; v < n; v++) {
-    const k = [0, 1, 2].map(j => Math.floor(P[v * 3 + j] / cell)).join() + ',' + L[v] + ',' + face(v);
+    const q = lit(v) ? cell * .22 : cell, k = [0, 1, 2].map(j => Math.floor(P[v * 3 + j] / q)).join() + ',' + L[v] + ',' + face(v) + ',' + tint(v) + (q < cell ? 'L' : '');
     let c = key.get(k); if (c === undefined) { c = sum.length; key.set(k, c); sum.push([0, 0, 0, 0, -1, 1e9]) }
     cid[v] = c; const s = sum[c]; for (let j = 0; j < 3; j++) s[j] += P[v * 3 + j]; s[3]++;
   }
@@ -30,7 +34,14 @@ export function lighter(P, N, L, I, cell) {
     const m = Math.min(a, b, c), k = m === a ? a + ',' + b + ',' + c : m === b ? b + ',' + c + ',' + a : c + ',' + a + ',' + b;
     if (!seen.has(k)) { seen.add(k); out.push(a, b, c) }
   }
-  return MeshoptSimplifier.simplify(Uint32Array.from(out), P, 3, 0, cell * .4 / MeshoptSimplifier.getScale(P, 3), ['Prune'])[0];
+  return MeshoptSimplifier.simplify(Uint32Array.from(out), P, 3, 0, Math.min(cell * .4, .16 + cell * .1) / MeshoptSimplifier.getScale(P, 3), ['Prune'])[0];
+}
+// A model that wears one unwrapped picture (Rumi Darwaza) keeps its seams, or the picture smears over merged corners; people stand on it and look closely.
+function photo(P, U, N, I, uq) {
+  const n = P.length / 3, A = new Float32Array(n * 5);
+  for (let v = 0; v < n; v++) { A[v * 5] = U[v * 2] / uq; A[v * 5 + 1] = U[v * 2 + 1] / uq; for (let j = 0; j < 3; j++) A[v * 5 + 2 + j] = N[v * 3 + j] / 127 }
+  const [l, err] = MeshoptSimplifier.simplifyWithAttributes(I, P, 3, A, 5, [8, 8, .15, .15, .15], null, Math.floor(I.length * .36 / 3) * 3, .06, []); console.log('photo', I.length / 3, '->', l.length / 3, err);
+  return l;
 }
 let before = 0, after = 0;
 for (const f of fs.readdirSync(DATA).filter(f => /^lm_.*\.json$/.test(f)).sort()) {
@@ -48,8 +59,8 @@ for (const f of fs.readdirSync(DATA).filter(f => /^lm_.*\.json$/.test(f)).sort()
   }
   const encI = MeshoptEncoder.encodeIndexBuffer(new Uint8Array(I.buffer), I.length, 4);
   const at = (k, C, w, st) => { const src = b64(e[k]), t = new C(src.buffer.slice(src.byteOffset, src.byteOffset + src.length)), o = new C(m * w); for (let v = 0; v < n; v++) if (remap[v] !== 0xffffffff) for (let j = 0; j < w; j++) o[remap[v] * w + j] = t[v * w + j]; return o };
-  const P = Float32Array.from(at('p', Int16Array, 3), v => v / (e.q || 50)), N = at('N', Int8Array, 3), L = at('l', Uint8Array, 1), lod = [], encL = [];
-  if (I.length > 3000 * 3) for (const c of LODS) { const l = lighter(P, N, L, I, c), x = MeshoptEncoder.encodeIndexBuffer(new Uint8Array(l.buffer, l.byteOffset, l.byteLength), l.length, 4); lod.push([l.length, x.length]); encL.push(Buffer.from(x)) }
+  const P = Float32Array.from(at('p', Int16Array, 3), v => v / (e.q || 50)), N = at('N', Int8Array, 3), L = at('l', Uint8Array, 1), Co = at('c', Uint8Array, 4), lod = [], encL = [];
+  if (I.length > 3000 * 3) for (const c of LODS) { const l = (e.uq || 64) > 9999 && I.length > 150000 && c < 1 ? photo(P, at('u', Int16Array, 2), N, I, e.uq) : lighter(P, N, L, I, c, Co), x = MeshoptEncoder.encodeIndexBuffer(new Uint8Array(l.buffer, l.byteOffset, l.byteLength), l.length, 4); lod.push([l.length, x.length]); encL.push(Buffer.from(x)) }
   const head = Buffer.from(JSON.stringify({ n: m, ni: I.length, il: encI.length, lod, s, sol: e.sol, lg: e.lg, mat: e.mat, q: e.q || 50, uq: e.uq || 64, x: e.x, z: e.z, h: e.h }));
   const pre = Buffer.alloc(8); pre.write('LMB1', 0, 'latin1'); pre.writeUInt32LE(head.length, 4);
   const gz = zlib.gzipSync(Buffer.concat([pre, head, ...parts.map(p => Buffer.from(p)), Buffer.from(encI), ...encL]), { level: 9 });
