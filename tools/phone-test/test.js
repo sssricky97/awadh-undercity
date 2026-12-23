@@ -5,7 +5,7 @@
 const puppeteer = require('puppeteer-core'), fs = require('fs');
 const URL_ = process.argv[2] || 'http://localhost:8000/';
 const MAX_TRIS = 800, MAX_DRAWS = 260, MAX_STALL = 200;    // thousand triangles, draws, ms on a CPU slowed 6x
-const SPOTS = [['Rumi chowk', -1893, -2091, 1.0], ['Imambara gate', -1634, -1971, 3.6], ['Burlington', 760, 1370, -1.2], ['Hazratganj', 1300, 420, 1.2], ['Shaheed Path mall', 8150, 4840, .8]];
+const SPOTS = [['Rumi chowk', -1893, -2091, 1.0], ['Imambara gate', -1634, -1971, 3.6], ['Burlington', 760, 1370, -1.2], ['AP Sen Road', 200, 2160, -2.3], ['Charbagh metro', -300, 2262, -1.5], ['Charbagh station', -609, 2320, 0], ['Hazratganj', 1300, 420, 1.2], ['Shaheed Path mall', 8150, 4840, .8]];
 const CHROME = process.env.CHROME || ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/opt/pw-browsers/chromium', 'C:/Program Files/Google/Chrome/Application/chrome.exe'].find(f => fs.existsSync(f));
 const wait = ms => new Promise(r => setTimeout(r, ms));
 (async () => {
