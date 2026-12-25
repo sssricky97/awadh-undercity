@@ -26,6 +26,7 @@ from shapely.strtree import STRtree
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, '..', '..', 'data')
+NEAR = {'dino': (6497, 1778)}      # the site is a huge park: as close as possible to where the real thing stands in it (OSM "Jurassic Park")
 GROUP = {'hathi': 0, 'prerna': 1, 'dino': 2, 'fun': 3, 'mega': 4}   # attraction -> venue plot
 
 
@@ -69,6 +70,7 @@ def main():
                         hits = [lines[k] for k in tree.query(shp)]
                         road = unary_union(hits).intersection(shp).area / shp.area if hits else 0
                         score = inside - 2.0 * road
+                        if gid in NEAR: score = min(score, .98) - math.dist((x, z), NEAR[gid]) / 4000
                         if best is None or score > best[0]:
                             best = (score, x, z, rot, inside, road)
                     x += step
@@ -85,7 +87,7 @@ def main():
     for i, e in enumerate(city['edges']):
         x = e[7] if len(e) > 7 else 0
         # the airport moves in its own step; Ricky's riverfront promenade is real (the riverfront runs ~8 km on both banks)
-        if x and names[e[3]] not in ('Airport Road', 'Gomti Riverfront'):
+        if x and names[e[3]] != 'Gomti Riverfront' and i != 3680:      # 3680: the lane beside Charbagh station, once called Airport Road
             drop_edges.append(i)
     # Ricky also added the venue's own streets as plain roads (no flag); drop those inside the venue too
     VENUE_STREETS = {'Park Road', 'Mall Road', 'Smarak Marg', 'Dino Marg'}

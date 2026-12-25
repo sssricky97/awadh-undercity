@@ -31,6 +31,7 @@ URL = 'https://download.geofabrik.de/asia/india/central-zone-latest.osm.pbf'
 PBF = os.path.join(CACHE, 'central-zone-latest.osm.pbf')
 
 MAJOR = re.compile(r'^(motorway|trunk|primary|secondary|tertiary)(_link)?$')
+MINOR = re.compile(r'^(unclassified|residential|living_street|service|pedestrian)$')
 PLACE = re.compile(r'^(suburb|neighbourhood|quarter|locality|village|hamlet)$')
 
 
@@ -44,6 +45,8 @@ def layer_of(tags, kind):
         out.append('bounds')
     if kind == 'line' and MAJOR.match(tags.get('highway', '')):
         out.append('roads')
+    if kind == 'line' and MINOR.match(tags.get('highway', '')):
+        out.append('streets')   # smaller streets and galis
     if kind == 'line' and tags.get('waterway') in ('river', 'canal'):
         out.append('water')
     if kind == 'area' and tags.get('natural') == 'water' and ('name' in tags or tags.get('water') == 'river'):
@@ -74,7 +77,7 @@ def main():
         download()
     s, w, n, e = box_ll()
     inside = lambda lon, lat: w <= lon <= e and s <= lat <= n
-    layers = {k: [] for k in ('places', 'bounds', 'roads', 'water', 'rail')}
+    layers = {k: [] for k in ('places', 'bounds', 'roads', 'streets', 'water', 'rail')}
     keys = osmium.filter.KeyFilter('place', 'boundary', 'highway', 'waterway', 'natural', 'railway', 'name', 'water')
     t0 = time.time()
     fp = osmium.FileProcessor(PBF).with_locations().with_areas().with_filter(keys)

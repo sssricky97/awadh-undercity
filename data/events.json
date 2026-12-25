@@ -1,0 +1,7 @@
+{"about":"Festivals in Raat-e-Qayamat. from/to are the first and last day in Lucknow. fx: fire (fireworks), rang (colours), diya (lamps and fireworks), maidan (the night is at the stadium). look: what 3 full nights give.",
+"events":[
+{"id":"naya","n":"Naye Saal ki Raat","from":"2026-12-30","to":"2027-01-03","fx":"fire","look":"fr6"},
+{"id":"holi","n":"Holi ki Raat","from":"2027-03-20","to":"2027-03-24","fx":"rang","look":"tr7"},
+{"id":"cricket","n":"Cricket ka Josh","from":"2027-03-27","to":"2027-05-30","fx":"maidan","look":"fr5"},
+{"id":"diwali","n":"Diwali ki Raat","from":"2027-10-26","to":"2027-11-01","fx":"diya","look":"tr8"},
+{"id":"naya","n":"Naye Saal ki Raat","from":"2027-12-30","to":"2028-01-03","fx":"fire","look":"fr6"}]}

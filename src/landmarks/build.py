@@ -13,8 +13,11 @@ import json, math, os, sys
 from shapely.geometry import LineString, Point, Polygon
 from shapely.strtree import STRtree
 
+import ganj as G
 import heritage as H
 import modern as M
+import vibhuti as V
+import vibhuti_east as VE
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, '..', '..', 'data')
@@ -35,10 +38,41 @@ SITES = [
     ('palace', 'Nawab Palace Mall', M.palace, 8209.1, 4893.2, -2.278, 'Shaheed Path ka shahi mall, game mein', 95),
     ('lala', 'Awadh Lala Mall', M.lala, *M.LALA, 'Shehar ka sabse lamba mall, game mein', 130),
     ('ganjmall', 'Ganj Mall', M.ganjmall, *M.GANJ, 'Hazratganj ke paas sheeshe wala mall, game mein', 20),
-    ('funmall', 'Fun Mall', M.funmall, *M.FUN, 'Shopping, cinema aur momo', 48),
+    ('funmall', 'Fun Mall', M.funmall, *M.FUN, 'Shopping, cinema aur momo', 3),
+    ('funplaza', 'Shehar Plaza', M.funplaza, *M.PLAZA, 'Fun Mall ke saamne ki dukaanein', 12),
+    ('paryatan', 'Paryatan Bhawan', M.paryatan, *M.PARYATAN, 'UP Tourism ka daftar, Fun Mall ke saamne', 16),
     ('ekana', 'Ekana Stadium', M.ekana, 8622, 4616.8, -.85, 'International cricket stadium, Shaheed Path ke paas', 60),
     ('highcourt', 'Lucknow High Court', M.highcourt, *M.COURT, 'Allahabad High Court ki Lucknow bench, bada gumbad', 60),
+    ('resmain', 'Residency', H.resmain, -341, -899, 1.186, '1857 ki ladaai ke nishaan aaj bhi deewaron par', 20),
+    ('hmandir', 'Hanuman Setu Mandir', H.hmandir, 762.5, -829.4, -2.085, 'Gomti ke kinare Bajrangbali ka mashhoor mandir', 5),
+    ('hset', 'Hanuman Setu', H.hset, *H.SETU, 'Gomti par bana pul, University aur Hazratganj ke beech', 0),
+    ('sibtain', 'Imambara Sibtainabad', G.sibtain, *G.GATE, 'Hazratganj ka purana imambara, Nawab Wajid Ali Shah ke zamane ka', 2),
+    ('bapu', 'Gandhi Pratima, Hazratganj', G.bapu, *G.BAPU, 'Hazratganj chauraha ki safed mehraab', 75),
+    ('vkoffice', 'Vibhuti Khand', V.office, *V.OFFICE, '', 8),
+    ('vkhotel', 'Vibhuti Khand', V.hotel, *V.HOTEL, '', 8),
+    ('vkcampus', 'Vibhuti Khand', V.campus, *V.CAMPUS, '', 60),
+    ('vkfluted', 'Vibhuti Khand', V.fluted, *V.FLUTED, '', 24),
+    ('vkhosp', 'Lohia Hospital', V.hospital, *V.HOSPITAL, 'Vibhuti Khand ka bada sarkari hospital', 10),
+    ('vktower', 'Vibhuti Khand', V.tower, *V.TOWER, '', 12),
+    ('vkgrey', 'Vibhuti Khand', VE.beige, *VE.BEIGE, '', 8),
+    ('vkmedian0', 'Vibhuti Khand', V.median_start, *V.START, '', 0),
+    ('vkmall', 'Vibhuti Khand', VE.mall, *VE.MALL, '', 0),
+    ('vksite', 'Vibhuti Khand', VE.site, *VE.SITE, '', 0),
+    ('vkpark', 'Vibhuti Khand', VE.park, *VE.PARK, '', 0),
+    ('vkwall', 'Vibhuti Khand', VE.wall, *VE.WALL, '', 0),
+    ('vkcorner', 'Vibhuti Khand', VE.corner, *VE.CORNER, '', 0),
+    ('vkflats', 'Vibhuti Khand', V.flats, *V.FLATS, '', 0),
+    ('vkmedian', 'Vibhuti Khand', V.median_east, *V.EAST, '', 0),
+    ('vkmedian2', 'Vibhuti Khand', V.median_west, *V.WEST, '', 0),
+    ('vkmedian3', 'Vibhuti Khand', V.median_west2, *V.WEST2, '', 0),
+    ('ganjwall', 'Hazratganj', G.ramp, *G.RAMP, '', 0),
 ]
+PART = {'resmain', 'ganjwall', 'vkoffice', 'vkhotel', 'vkcampus', 'vkfluted', 'vktower', 'vkgrey', 'vkmedian0', 'vkmall', 'vksite', 'vkpark', 'vkwall', 'vkcorner', 'vkflats', 'vkmedian', 'vkmedian2', 'vkmedian3'}
+LANE = {'vkoffice', 'vkhotel', 'vkcampus', 'vkfluted', 'vkhosp', 'vktower', 'vkgrey', 'vkmedian0', 'vkmall', 'vksite', 'vkpark', 'vkwall', 'vkcorner', 'vkflats', 'vkmedian', 'vkmedian2', 'vkmedian3'}     # you stop right in front of them, nothing is cleared for a view          # belongs to a place that already has a name in the game
+# shops kept away from older landmarks that could not be seen from the road: x, z, direction, half length, half width
+VIEW = [[735, -1084, 0, 1, 36, 66], [829, -1140, .97, -.24, 40, 52],      # Lucknow University: lawn in front, side to the road
+        [654, -238, 1, 0, 28, 62], [758, -160, 0, 1, 26, 52],
+        [4574.7, -660.5, 0.987, -0.161, 42, 6]]             # KD Singh Babu Stadium; the road behind Fun Mall
 DROP = ['fun', 'mega']      # old boxes these replace
 # Teele Wali Masjid, the Picture Gallery and Satkhanda stand in Ricky's own old-city models (azad, husn, clock)
 
@@ -73,17 +107,18 @@ def main():
         # where you stop to look: the nearest road to a point in front
         fp = Point(wd((0, max(zs) + (0 if gate else 20)))); near = sorted(tree.query(fp.buffer(500)), key=lambda k: R[k][0].distance(fp) + R[k][2] * 3)[0]
         rp = R[near][0].interpolate(R[near][0].project(fp))
+        if id_ in LANE: rp = Point(wd((0, max(zs) + 9)))
         if not only or id_ in only:
             v = m.save(os.path.join(DATA, f'lm_{id_}.json'), x, z, h); print(f'{id_:13s} {m.tris():6d} triangles {v:6d} points, {len(solid)} solid parts, stop {rp.distance(Point(x, z)):.0f} m away')
         clear = [[cx, cz, c, -n, (x1 - x0) / 2, (z1 - z0) / 2]]
         # an open view from the road stop to the building: no shops in between
         dx, dz = cx - rp.x, cz - rp.y; far = math.hypot(dx, dz)
-        if not gate and far < 300:
+        if not gate and far < 300 and id_ not in LANE:
             ux, uz = dx / far, dz / far; off = R[near][1] / 2 + 2.5
             clear.append([rp.x + ux * (far + off) / 2, rp.y + uz * (far + off) / 2, ux, uz, (far - off) / 2, min(26 if far < 190 else 60, (x1 - x0) * .45)])
         L.append(dict(id=id_, n=name, x=round(x, 1), z=round(z, 1), road=[round(rp.x, 1), round(rp.y, 1)], f=fact,
-                      clear=[[round(v, 4) for v in q] for q in clear], solid=[[round(v, 1) for p in q for v in p] for q in solid]))
-    json.dump(dict(v=1, about='Landmarks built from code (src/landmarks). clear = rectangles [x, z, ux, uz, half length along u, half width] kept free of ordinary houses and trees.', drop=DROP, L=L),
+                      clear=[[round(v, 4) for v in q] for q in clear], solid=[[round(v, 1) for p in q for v in p] for q in solid], **(dict(trees=[[i % 2, *(round(v, 1) for v in wd(t)), round(t[2], 2), round(i * 2.4 % 6.28, 2)] for i, t in enumerate(m.trees)]) if m.trees else {}), **(dict(part=1) if id_ in PART else {})))
+    json.dump(dict(v=1, about='Landmarks built from code (src/landmarks). clear = rectangles [x, z, ux, uz, half length along u, half width] kept free of ordinary houses and trees.', drop=DROP, view=VIEW, L=L),
               open(os.path.join(DATA, 'places3d.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
     print(len(L), 'landmarks;', 'no road blocked' if not bad else f'{bad} road conflicts')
 

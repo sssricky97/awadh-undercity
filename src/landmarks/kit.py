@@ -21,6 +21,7 @@ class Model:
     def __init__(self):
         self.P, self.N, self.U, self.C, self.L, self.I = [], [], [], [], [], []
         self.solids = []        # outlines nothing can ride through (local metres)
+        self.trees = []         # places for the game's own trees: x, z, size
         self.M = np.eye(4)      # current placing; use at() to move, turn and scale parts
         self.stack = []
 
@@ -70,6 +71,9 @@ class Model:
             self.face([(a, y1, e), (b, y1, e), (b, y1, c), (a, y1, c)], tl, tt)
         if solid:
             self.solid([(a, c), (b, c), (b, e), (a, e)])
+
+    def tree(self, x, z, size=.8):
+        p = self._w((x, 0, z)); self.trees.append((float(p[0]), float(p[2]), size))
 
     def solid(self, pts):
         self.solids.append([tuple(float(v) for v in self._w((x, 0, z))[[0, 2]]) for x, z in pts])
@@ -255,12 +259,9 @@ class Model:
         from shapely.ops import unary_union
         import mapbox_earcut as ec
         tp = TextPath((0, 0), s, size=1, prop=FontProperties(family=font or 'DejaVu Sans', weight='bold' if bold else 'normal'))
-        polys = [Polygon(q) for q in tp.to_polygons() if len(q) > 3]
-        polys.sort(key=lambda q: -q.area)
-        shape = None
-        for q in polys:
-            q = q.buffer(0)
-            shape = q if shape is None else shape.symmetric_difference(q)
+        polys = sorted((Polygon(q) for q in tp.to_polygons() if len(q) > 3), key=lambda q: -q.area)
+        way = polys[0].exterior.is_ccw          # holes run the other way round; joined Hindi letters overlap a little
+        shape = unary_union([q.buffer(0) for q in polys if q.exterior.is_ccw == way]).difference(unary_union([q.buffer(0) for q in polys if q.exterior.is_ccw != way]))
         k = h / .73
         a, _, b, _ = shape.bounds
         off = {'c': (a + b) / 2, 'l': a, 'r': b}[align]
@@ -315,6 +316,17 @@ class _At:
 
     def __exit__(self, *a):
         self.m.M = self.m.stack.pop()
+
+
+def limb(m, a, b, r0, r1, tint, seg=8, gloss=.1):
+    """A round bar from point a to point b, thicker at one end if asked."""
+    a, b = np.array(a, float), np.array(b, float); d = b - a; d /= np.linalg.norm(d)
+    u = np.cross(d, (0, 0, 1) if abs(d[2]) < .9 else (1, 0, 0)); u /= np.linalg.norm(u); v = np.cross(d, u)
+    p = lambda c, r, t: tuple(c + (u * math.cos(t) + v * math.sin(t)) * r)
+    nn = lambda t: tuple(u * math.cos(t) + v * math.sin(t))
+    for i in range(seg):
+        s, t = TAU * i / seg, TAU * (i + 1) / seg
+        m.face([p(a, r0, s), p(a, r0, t), p(b, r1, t), p(b, r1, s)], PLAIN, tint, gloss, n=[nn(s), nn(t), nn(t), nn(s)])
 
 
 def shade(t, k):

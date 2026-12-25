@@ -368,3 +368,160 @@ def kgmu():
         for x in (28, 44): m.chhatri(s * x, D / 2 - 2, 14.2, 1.9, 8, C)
     m.steps(20, D / 2 + 4, 1.2, 4)
     return m
+
+
+def resmain():
+    """The Residency's main building: red brick shell with a tall verandah, a round bay and the octagonal flag tower."""
+    m = Model(); B, D, P = 0xffc9a6, 0xd79c80, 0xe6cfa8
+    m.box(0, 0, 36, 30, 0, .9, BRICK, D, solid=True); m.steps(8, 15, .9, 4)
+    def side(w, z):
+        n = 5 if w > 26 else 4
+        m.arcade(-w / 2, w / 2, z, .9, 6.6, n, BRICK, B, 'round', .5, .72, 1.0, back=None, rim=P)
+        with m.at(turn=180): m.arcade(-w / 2, w / 2, -z + 1.0, .9, 6.6, n, BRICK, D, 'round', .5, .72, .02, back=None)
+        for i in range(n):          # the upper floor stands only in parts
+            up = [1, 1, 0, 1, 0][(i + n) % 5]; a = -w / 2 + w * i / n; b = a + w / n
+            if up:
+                m.arcade(a, b, z, 6.8, 12, 1, BRICK, B, 'round', .46, .72, 1.0, back=None, rim=P)
+                with m.at(turn=180): m.arcade(-b, -a, -z + 1.0, 6.8, 12, 1, BRICK, D, 'round', .46, .72, .02, back=None)
+            for j in range(4):
+                h = [1.6, .5, 1.1, .2, 2.1, .8, 1.4][(i * 4 + j + n) % 7]; y = 12 if up else 6.6
+                m.box(a + (b - a) * (j + .5) / 4, z - .5, (b - a) / 4, 1, y, y + h, BRICK, B)
+    m.around(28, 22, side)
+    for i in range(6):              # what is left of the verandah columns
+        h = [9.5, 9.5, 5.2, 9.5, 3.1, 7.4][i]; m.column(-12.5 + 5 * i, 13.6, .9, .9 + h, .55, PLASTER, P, 10)
+    m.box(-10, 13.6, 6.2, 1.2, 10.4, 11.3, PLASTER, P)
+    with m.at(-14, 0, 0): m.lathe([(4.6, .9), (4.6, 7.4), (4.9, 7.6), (4.9, 8), (4.4, 8), (4.4, 10.4)], 12, BRICK, B, a0=math.pi, a1=math.tau)
+    with m.at(10.5, 0, -7.5):       # flag tower
+        m.lathe([(4.1, .9), (3.9, 8), (4.4, 8.2), (4.4, 8.8), (3.7, 8.9), (3.5, 15.4), (4.0, 15.6), (4.0, 16.2), (3.3, 16.3), (3.1, 25.4), (3.7, 25.7), (3.7, 26.3), (0, 26.3)], 8, BRICK, B)
+        for i in range(8):
+            with m.at(turn=45 * i + 22.5):
+                for y, r in ((3, 3.66), (10.4, 3.36), (18.8, 3.0)): m.box(0, r, 1.1, .3, y, y + 2.9, PLAIN, 0x1a1210)
+                if i not in (2, 5): m.box(0, 3.1, 2.2, .5, 26.3, 27.5, BRICK, B)
+        m.box(0, 0, .22, .22, 26.3, 35, PLAIN, 0xd8d8d4)
+    m.box(-3, -1, 18, .9, .9, 7.6, BRICK, D)
+    return m
+
+
+SAFF, VERM, MARBLE = 0xf08a2c, 0xd8431f, 0xfaf6ec
+HINDI_FONT = 'Kohinoor Devanagari'
+
+
+def shikhara(m, w, h, y, tint=MARBLE, band=SAFF, flag=True):
+    """The curved tower of a north Indian temple: square with stepped faces, leaning in, ribbed stone and gold kalash on top."""
+    n = 9; k = lambda t: 1 - .74 * t ** 1.75
+    for i in range(n):
+        a, b = k(i / n) * w / 2, k((i + 1) / n) * w / 2; y0, y1 = y + h * i / n, y + h * (i + 1) / n
+        for q, out, col in ((1, 0, tint), (.62, .09, tint), (.26, .16, band)):      # three layers on each face
+            A, B = a * (1 + out), b * (1 + out)
+            def side(_, __, A=A, B=B, q=q, a=a, b=b, col=col):
+                m.face([(-a * q, y0, A), (a * q, y0, A), (b * q, y1 - h * .012, B), (-b * q, y1 - h * .012, B)], PLASTER, col)
+                if q < 1:
+                    for s in (-1, 1):
+                        f = [(s * a * q, y0, a * .98), (s * a * q, y0, A), (s * b * q, y1, B), (s * b * q, y1, b * .98)]
+                        m.face(f[::-1] if s > 0 else f, PLASTER, shade(col, .8))
+            m.around(1, 1, side)
+        m.box(0, 0, b * 2.12, b * 2.12, y1 - h * .016, y1, PLASTER, shade(tint, .9))
+    r = k(1) * w / 2
+    m.lathe([(r * .8, y + h), (r * .8, y + h * 1.02), (r * 1.5, y + h * 1.035), (r * 1.6, y + h * 1.06), (r * 1.4, y + h * 1.085), (0, y + h * 1.09)], 16, PLASTER, band, ribs=8, depth=.14)
+    m.finial(y + h * 1.085, h * .17, GOLD)
+    if flag:
+        t = y + h * 1.24; m.box(r * .6, 0, .12, .12, y + h * 1.05, t + 1.2, PLAIN, 0xc9b27a)
+        for f in ([(r * .6, t - .9, .02), (r * .6 + 3.2, t + .1, .02), (r * .6, t + 1.1, .02)], [(r * .6, t + 1.1, -.02), (r * .6 + 3.2, t + .1, -.02), (r * .6, t - .9, -.02)]): m.face(f, PLAIN, VERM)
+
+
+def hanuman(m, y):
+    """Standing figure of Hanuman ji, about 9 m tall, mace on the shoulder, the other hand raised in blessing."""
+    B, D, G = 0xe2662a, 0xf4c430, GOLD
+    ball = lambda x, yy, z, r, col, sy=1, gl=.1, sg=12: _ball(m, x, yy, z, r, col, sy, gl, sg)
+    for s in (-1, 1):
+        limb(m, (s * .75, y + .3, 0), (s * .7, y + 2.0, .08), .36, .46, B); limb(m, (s * .7, y + 2.0, .08), (s * .5, y + 4.0, 0), .48, .66, B)
+        m.box(s * .75, .25, .62, 1.3, y, y + .34, PLAIN, B); ball(s * .75, y + .52, .05, .42, G, .35, .6, 10)
+    with m.at(0, y, 0):
+        m.lathe([(1.0, 2.75), (1.16, 3.1), (1.12, 4.1), (.98, 4.35)], 14, PLAIN, D, .1, ribs=14, depth=.08)          # dhoti
+        m.lathe([(.98, 4.3), (1.04, 4.5), (.98, 4.62)], 14, PLAIN, G, .6)
+        m.lathe([(.86, 4.6), (.98, 5.2), (1.24, 6.0), (1.2, 6.5), (.8, 6.85), (.42, 7.0), (.4, 7.25)], 14, PLAIN, B, .1)
+    m.box(0, 1.0, .5, .2, y + 2.6, y + 4.3, PLAIN, VERM)
+    for s in (-1, 1): ball(s * 1.32, y + 6.35, 0, .5, B); limb(m, (s * .55, y + 6.7, .75), (0, y + 5.4, 1.2), .1, .1, G, 6, .6)
+    ball(0, y + 5.3, 1.22, .24, G, 1, .7, 8)
+    limb(m, (-1.4, y + 6.3, 0), (-1.85, y + 5.0, .3), .4, .32, B); limb(m, (-1.85, y + 5.0, .3), (-1.55, y + 6.2, 1.15), .31, .24, B); ball(-1.5, y + 6.5, 1.22, .32, B, 1.25)
+    limb(m, (1.4, y + 6.3, 0), (1.95, y + 5.0, .25), .4, .32, B); limb(m, (1.95, y + 5.0, .25), (1.6, y + 5.5, 1.1), .31, .25, B); ball(1.6, y + 5.55, 1.15, .32, B)
+    limb(m, (1.5, y + 4.6, 1.35), (2.15, y + 8.1, -.1), .13, .13, G, 8, .6); ball(2.28, y + 8.75, -.35, .82, G, 1, .65); limb(m, (2.4, y + 9.4, -.6), (2.52, y + 10.0, -.8), .2, .02, G, 8, .6)
+    ball(0, y + 7.85, .05, .72, B, 1.08); ball(0, y + 7.62, .56, .4, 0xf0854c, .8)
+    for s in (-1, 1): ball(s * .27, y + 8.0, .66, .09, 0xfffaf0, 1, .3, 6); ball(s * .27, y + 8.0, .73, .05, 0x1a1210, 1, .4, 6); ball(s * .76, y + 7.8, 0, .2, G, 1.3, .6, 8)
+    m.box(0, .74, .12, .06, y + 8.12, y + 8.42, PLAIN, 0xfff2e0)
+    with m.at(0, y, 0): m.lathe([(.8, 8.15), (.86, 8.35), (.74, 8.5), (.66, 9.0), (.4, 9.5), (.16, 9.75), (.1, 10.1), (0, 10.25)], 12, PLAIN, G, .65)
+    T = [(0, 3.4, -.9), (-1.2, 3.0, -1.9), (-2.3, 3.8, -2.1), (-2.7, 5.4, -1.8), (-2.4, 7.0, -1.4), (-1.9, 8.2, -1.2), (-2.3, 9.1, -1.1)]
+    for i, (a, b) in enumerate(zip(T, T[1:])): limb(m, (a[0], y + a[1], a[2]), (b[0], y + b[1], b[2]), .24 - i * .022, .218 - i * .022, B, 7)
+
+
+def _ball(m, x, y, z, r, col, sy, gl, sg):
+    n = max(4, sg // 2)
+    with m.at(x, y, z): m.lathe([(r * math.sin(math.pi * i / n), -r * sy * math.cos(math.pi * i / n)) for i in range(n + 1)], sg, PLAIN, col, gl)
+
+
+def hmandir():
+    """Hanuman Setu Mandir: white hall with saffron trim, three curved towers and Hanuman ji standing in front."""
+    m = Model(); P = 1.5
+    m.box(0, -4, 44, 30, 0, P, STONE, 0xe8dcc4, top=(PAVING, 0xffffff), solid=True)
+    with m.at(5): m.steps(13, 11, P, 5, .5)
+    for a, b in ((-22, -2), (12, 22)): m.arcade(a, b, 10.9, P, P + 1.1, round((b - a) / 1.6), PLASTER, MARBLE, 'round', .55, .7, .25, back=None); m.box((a + b) / 2, 10.75, b - a, .5, P + 1.1, P + 1.3, PLASTER, SAFF)
+    with m.at(5):
+        W, D, H = 26, 14, P + 7
+        m.box(0, -1, W, D, P, H, PLASTER, MARBLE)
+        m.arcade(-W / 2, W / 2, 6.05, P, H, 5, PLASTER, MARBLE, 'cusp', .62, .74, 1.1, rim=SAFF)
+        for s in (-1, 1):
+            with m.at(s * W / 2, 0, -1, turn=90 * s): m.arcade(-D / 2, D / 2, .05, P, H, 3, PLASTER, MARBLE, 'cusp', .5, .7, .5, rim=SAFF)
+        with m.at(0, 0, -1):
+            m.cornice(W, D + 1, H, .7, .5, PLASTER, SAFF); m.around(W, D + 1, lambda w, z: m.kangura(-w / 2, w / 2, z, H + .5, 1.0, 1.3, MARBLE))
+        for x in (-W / 2 + 1.6, W / 2 - 1.6):
+            m.chhatri(x, 4.6, H + .4, 1.5, 8, MARBLE, 'round'); m.chhatri(x, -6.6, H + .4, 1.5, 8, MARBLE, 'round')
+        # the porch in the middle with the name over it
+        m.box(0, 6.4, 8.6, 2.4, H - .6, H + 3.1, PLASTER, MARBLE); m.box(0, 7.72, 8, .3, H - .1, H + 2.7, PLAIN, VERM)
+        for x in (-3.9, 3.9): m.column(x, 7.2, P, H - .6, .42, PLASTER, SAFF, 12)
+        m.text('हनुमान सेतु मंदिर', 0, 7.86, H + 1.35, .82, 0xfff3cf, .12, font=HINDI_FONT); m.text('HANUMAN SETU MANDIR', 0, 7.86, H + .4, .4, 0xfff3cf, .1)
+        with m.at(0, 0, 6.4): m.cornice(8.6, 2.4, H + 3.1, .4, .35, PLASTER, SAFF); m.dome(1.5, H + 3.4, 'round', MARBLE, PLASTER, 16)
+        # the inner shrine and its towers
+        m.box(0, -12.4, 11.5, 10.8, P, H + 3.6, PLASTER, MARBLE)
+        with m.at(0, 0, -12.4): m.cornice(11.5, 10.8, H + 3.2, .5, .5, PLASTER, SAFF); shikhara(m, 10, 19, H + 3.7)
+        for x in (-9, 9):
+            m.box(x, -12.4, 6.4, 6.4, P, H + 1.2, PLASTER, MARBLE)
+            with m.at(x, 0, -12.4): m.cornice(6.4, 6.4, H + .9, .35, .4, PLASTER, SAFF); shikhara(m, 5.6, 10.5, H + 1.3, flag=False)
+    with m.at(-15, 0, 2.5):     # Hanuman ji on a lotus stand
+        m.box(0, 0, 7.4, 7.4, P, P + 1.0, STONE, MARBLE); m.box(0, 0, 6, 6, P + 1, P + 3.4, PLASTER, MARBLE)
+        with m.at(0, 0, 0): m.cornice(6, 6, P + 3.0, .4, .4, PLASTER, SAFF); m.lathe([(2.2, P + 3.4), (2.9, P + 3.9), (2.5, P + 4.2), (0, P + 4.2)], 24, PLAIN, 0xf3a7a0, .1, ribs=12, depth=.16)
+        m.box(0, 3.04, 4.4, .1, P + 1.3, P + 2.7, PLAIN, VERM); m.text('जय हनुमान', 0, 3.1, P + 1.75, .62, 0xfff3cf, .08, font=HINDI_FONT)
+        hanuman(m, P + 4.2)
+    return m
+
+
+def hset():
+    """Hanuman Setu: the river faces of both roadways as stone arches, with footpath, railing, lamps, planted middle and name walls.
+    The game's own low walls at the road edge (3.5 m from the middle of each roadway) stop the bikes; these parts wrap around them."""
+    m = Model(); C, T = 0xeadfc8, 0xf4ecd8
+    for (ax, az, bx, bz), out, s0, s1 in (((681, -739, 725, -525), 1, 81, 183), ((670, -738, 716, -523), -1, 83, 187)):
+        l = math.hypot(bx - ax, bz - az); ux, uz = (bx - ax) / l, (bz - az) / l; s = (s0 + s1) / 2; L = (s1 - s0) / 2
+        dx, dz = ax + ux * s - SETU[0], az + uz * s - SETU[1]; c, n = math.cos(SETU[2]), math.sin(SETU[2])
+        with m.at(dx * c - dz * n, 0, dx * n + dz * c, turn=math.degrees(math.atan2(uz * out, -ux * out) - SETU[2])):
+            m.arcade(-L, L, 5.4, -3.4, .15, 5, STONE, C, 'round', .84, .8, .8, back=(PLAIN, 0x33302a), rim=SAFF, flush=False)
+            m.box(0, 4.6, 2 * L, 1.9, -.12, .16, STONE, C, top=(PAVING, 0xffffff))
+            m.box(0, 3.55, 2 * L, .6, 0, 1.12, PLASTER, T); m.box(0, 3.55, 2 * L, .74, 1.12, 1.24, STONE, SAFF)
+            m.box(0, -3.55, 2 * L, .6, 0, 1.12, PLASTER, T); m.box(0, -3.55, 2 * L, .74, 1.12, 1.24, STONE, SAFF)
+            for k in range(5):
+                a, b = -L + 2 * L * k / 5, -L + 2 * L * (k + 1) / 5
+                for f in (0, 180):
+                    with m.at((a + b) / 2, 0, 5.3 + (.12 if f == 0 else -.12), turn=f): m.arcade(-(b - a) / 2 + .6, (b - a) / 2 - .6, 0, .16, 1.15, 9, PLASTER, T, 'round', .56, .74, .24 if f == 0 else .02, back=None)
+                m.box((a + b) / 2, 5.3, b - a - 1, .42, 1.15, 1.27, STONE, SAFF)
+            for k in range(6):
+                x = -L + 2 * L * k / 5; m.box(x, 5.45, 1.3, 1.2, -3.4, 1.5, STONE, T); m.box(x, 5.45, 1.6, 1.5, 1.5, 1.7, STONE, SAFF)
+                if 0 < k < 5:       # lamp with two globes
+                    m.box(x, 5.45, .16, .16, 1.7, 6, PLAIN, 0x2c3a35); m.box(x, 5.45, 1.7, .1, 5.7, 5.82, PLAIN, 0x2c3a35)
+                    for q in (-.8, .8): _ball(m, x + q, 6.05, 5.45, .27, 0xfff4d6, 1, .8, 8)
+            for e in (-1, 1):       # name wall at each end, looking at whoever drives up to the bridge
+                m.box(e * (L + 1.2), 5.6, 1.7, 1.7, 0, 5, PLASTER, T, solid=True); m.box(e * (L + 1.2), 5.6, 1.9, 1.9, 3.9, 4.3, PLASTER, SAFF); m.chhatri(e * (L + 1.2), 5.6, 5, 1.05, 8, MARBLE, 'round')
+                m.box(e * (L + 1.2), 9.6, .7, 6.6, 0, 3, PLASTER, T, solid=True); m.box(e * (L + 1.2), 9.6, .9, 6.7, 3, 3.2, STONE, SAFF)
+                with m.at(e * (L + 1.56), 0, 9.6, turn=90 * e): m.box(0, 0, 6.1, .06, .5, 2.8, PLAIN, VERM); m.text('हनुमान सेतु', 0, .03, 1.65, .68, 0xfff3cf, .07, font=HINDI_FONT); m.text('HANUMAN SETU', 0, .03, .8, .43, 0xfff3cf, .07)
+    with m.at(0, 0, 0): m.box(0, 0, 2.7, 101, .1, .7, STONE, C, top=(PLAIN, 0x5f8f3e))
+    return m
+
+
+SETU = (702.8, -607.0, .2068)

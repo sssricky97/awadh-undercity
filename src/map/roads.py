@@ -50,6 +50,16 @@ def width(tags, c, oneway):
     return ONE if oneway else WIDE[c]
 
 
+def road_name(tags, pts):
+    """The name in OSM, or ours where the city's main roads have none there."""
+    n = tags.get('name', tags.get('ref', ''))
+    if n in ('', 'polytechnic road'):       # Vibhuti Khand's main road from Shaheed Path to the flyover: OSM names only its west end (Mandi Parishad Road)
+        g = [to_game(lat, lon) for lon, lat in pts]
+        if all(6590 < x < 8300 and -1735 < z < -1640 for x, z in g) and abs(g[-1][0] - g[0][0]) > 4 * abs(g[-1][1] - g[0][1]):
+            return 'Mandi Parishad Road'
+    return n
+
+
 def main():
     roads = json.load(open(os.path.join(CACHE, 'roads.json')))
     city = json.load(open(os.path.join(DATA, 'city.json')))
@@ -83,7 +93,7 @@ def main():
              (2 if t.get('layer', '0').lstrip('-').isdigit() and int(t.get('layer', '0')) > 0 else 0) | \
              (4 if t.get('tunnel') not in (None, 'no') or t.get('layer', '0').startswith('-') else 0)
         ways.append(dict(pts=pts, c=CLASS[base], o=1 if oneway else 0, w=width(t, CLASS[base], oneway),
-                         n=t.get('name', t.get('ref', '')), hi=t.get('name:hi', ''), fl=fl))
+                         n=road_name(t, pts), hi=t.get('name:hi', ''), fl=fl))
 
     # airport access roads (service roads to the terminals) from sites.py, as small asphalt roads
     sites_path = os.path.join(CACHE, 'sites.json')

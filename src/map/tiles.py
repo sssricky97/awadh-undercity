@@ -4,7 +4,7 @@
 # ///
 """Build the tiles outside Ricky's core: data/o_<ri>_<rj>.json and data/world.json.
 
-    uv run src/map/tiles.py        (after roads.py and water.py)
+    uv run src/map/tiles.py        (after roads.py, water.py, streets.py, flyovers.py, buildings.py)
 
 The new tiles use the same format as the core tiles (data/r_*.json), so the game streams,
 draws and drives on them with the same code. Ricky's r_*.json files are not touched.
@@ -19,15 +19,18 @@ Per 200 m tile (keys "i,j" on the core's grid, so i and j can be negative):
   t  roadside trees [type 0/1, x, z, scale, angle] (absolute)
   b  buildings from buildings.py in Ricky's 13-number format, positions relative to the tile (bl=1)
   o  outline buildings: none
+Each region file also has "_s": the smaller streets of streets.py as a network,
+  {n: [[id, x, z]...], e: [[class, oneway, width, name, a, b, [x, z...]]...], j: [[node, roads.json edge or -1, s]...]}.
+Smaller streets: asphalt in planned colonies, concrete elsewhere, poles with wires in the old localities.
 Water is cut out under road decks, so bridges carry you over the Gomti.
 """
-import base64, json, math, os, struct
+import base64, json, math, multiprocessing, os, random, struct
 from collections import defaultdict
 
 import mapbox_earcut as earcut
 import numpy as np
 from shapely.geometry import LineString, MultiPolygon, Point, Polygon, box
-from shapely.ops import unary_union
+from shapely.ops import substring, unary_union
 from shapely.strtree import STRtree
 
 from proj import BOX, CORE, TILE
@@ -82,6 +85,13 @@ def tri(poly, ox, oz):
     return len(pts), b64(V, 'H'), b64([int(i) for i in idx], 'H')
 
 
+COLUMN = None
+
+
+def run_column(i):
+    return COLUMN(i)
+
+
 def main():
     city = json.load(open(os.path.join(DATA, 'city.json')))
     roads = json.load(open(os.path.join(DATA, 'roads.json')))
@@ -93,8 +103,24 @@ def main():
 
     # road ribbons: new main roads + core roads that run outside the core's tiles
     pieces = []   # (centre line, width, class 0-2 like roads.json, two-way)
-    for c, o, w, n, a, b, p, *rest in roads['edges']:
-        pieces.append((LineString(list(zip(p[0::2], p[1::2]))), w, c, not o))
+    fly = json.load(open(os.path.join(DATA, 'flyovers.json')))['e']
+    for i, (c, o, w, n, a, b, p, *rest) in enumerate(roads['edges']):
+        ln = LineString(list(zip(p[0::2], p[1::2])))
+        if str(i) not in fly:
+            pieces.append((ln, w, c, not o, 0)); continue
+        st, hs = fly[str(i)][:2]          # flyover: only the part on the ground is road here, below the deck it is dusty ground (look 9)
+        k = 0
+        while k < len(hs) - 1:
+            up = max(hs[k], hs[k + 1]) > .12; e = k
+            while e < len(hs) - 1 and (max(hs[e], hs[e + 1]) > .12) == up:
+                e += 1
+            q = substring(ln, k * st, min(ln.length, e * st))
+            if q.geom_type == 'LineString' and q.length > .5:
+                pieces.append((q, w, c, not o, 9 if up else 0))
+            k = e
+    streets = json.load(open(os.path.join(HERE, 'cache', 'streets_out.json')))
+    for c, o, w, n, a, b, p, look in streets['edges']:
+        pieces.append((LineString(list(zip(p[0::2], p[1::2]))), w, c, False, look + 1))      # last: 0 main road, 1 old, 2 planned, 3 edge of town, 9 under a flyover
     for e in city['edges']:
         c, o, w, n, a, b, p = e[:7]
         x = e[7] if len(e) > 7 else 0
@@ -103,7 +129,12 @@ def main():
         line = LineString(list(zip(p[0::2], p[1::2]))).difference(core_rect)
         for l in (line.geoms if hasattr(line, 'geoms') else [line]):
             if l.geom_type == 'LineString' and l.length > 1:
-                pieces.append((l, w, c, not o))
+                pieces.append((l, w, c, not o, 0))
+    land_use = json.load(open(os.path.join(HERE, 'cache', 'landuse.json')))
+    parks = [Polygon(l['p']).buffer(0) for l in land_use if l['k'] in ('leisure:park', 'leisure:garden', 'leisure:playground', 'natural:wood', 'amenity:hospital', 'amenity:college', 'amenity:university') and len(l['p']) >= 4]
+    from buildings import OPEN
+    parks += [Polygon(p) for p in OPEN]
+    ptree = STRtree(parks)
     lines = [p[0] for p in pieces]
     ltree = STRtree(lines)
 
@@ -118,9 +149,9 @@ def main():
     btile = defaultdict(list)
     for b in (json.load(open(bpath)) if os.path.exists(bpath) else []):
         btile[(int((b[0] - cx0) // T), int((b[1] - cz0) // T))].append(b)
-    regions = defaultdict(dict)
-    stats = defaultdict(int)
-    for i in range(i0, i0 + ni):
+
+    def column(i):
+        regions, stats = defaultdict(dict), defaultdict(int)
         for j in range(j0, j0 + nj):
             if 0 <= i < CORE['nx'] and 0 <= j < CORE['nz']:
                 continue                      # Ricky's tile
@@ -131,23 +162,25 @@ def main():
             bl = btile.get((i, j), [])
             if not near and wet.is_empty and not bl:
                 continue
-            main = unary_union([l.buffer(w / 2, quad_segs=3, cap_style='flat') for l, w, c, _ in near if c <= 2]) if near else Polygon()
-            minor = unary_union([l.buffer(w / 2, quad_segs=3, cap_style='flat') for l, w, c, _ in near if c >= 3]) if near else Polygon()
+            main = unary_union([l.buffer(w / 2, quad_segs=3, cap_style='flat') for l, w, c, _, lk in near if c <= 2 and lk != 9]) if near else Polygon()
+            lane = unary_union([l.buffer(w / 2, quad_segs=2) for l, w, c, _, lk in near if lk == 2]) if near else Polygon()
+            minor = unary_union([l.buffer(w / 2, quad_segs=2, cap_style='round' if lk else 'flat') for l, w, c, _, lk in near if c >= 3 and lk != 2]) if near else Polygon()
             # round ends so junctions close up
-            ends = unary_union([Polygon(l.buffer(w / 2, quad_segs=3).exterior) for l, w, c, _ in near if l.length < 25]) if near else Polygon()
-            allroad = unary_union([main, minor, ends])
+            ends = unary_union([Polygon(l.buffer(w / 2, quad_segs=3).exterior) for l, w, c, _, lk in near if l.length < 25 and not lk]) if near else Polygon()
+            allroad = unary_union([main, minor, ends, lane])
             main = main.intersection(rect)
-            minor = minor.union(ends).difference(main).intersection(rect)
-            walk = unary_union([l.buffer(w / 2 + WALK, quad_segs=3, cap_style='flat') for l, w, c, _ in near if c <= 1]) if near else Polygon()
+            lane = clean(lane.difference(main).intersection(rect))
+            minor = minor.union(ends).difference(main).difference(lane).intersection(rect)
+            walk = unary_union([l.buffer(w / 2 + WALK, quad_segs=3, cap_style='flat') for l, w, c, _, lk in near if c <= 1 and lk != 9]) if near else Polygon()
             walk = clean(walk.difference(allroad).difference(river).intersection(rect))
             wet = clean(wet.difference(allroad.buffer(1.0)))   # bridges: no water under the deck
-            verge = unary_union([l.buffer(w / 2 + (WALK if c <= 1 else 0) + VERGE, quad_segs=2, cap_style='flat') for l, w, c, _ in near]) if near else Polygon()
+            verge = unary_union([l.buffer(w / 2 + (WALK if c <= 1 else 0) + VERGE, quad_segs=2, cap_style='flat') for l, w, c, _, lk in near if not lk] + [l.buffer(w / 2 + 1.4, quad_segs=1, cap_style='flat') for l, w, c, _, lk in near if lk in (1, 3, 9)]) if near else Polygon()
             verge = clean(verge.difference(allroad).difference(walk).difference(river).intersection(rect))
             main, minor = clean(main), clean(minor)
             g, k, l, m = [], [], [], []
-            for layer, y, geom in ((24, 0, verge), (21, 0, main), (22, 0, minor), (23, 0.14, walk), (31, -3.2, wet)):
+            for layer, y, geom in ((24, 0, verge), (21, 0, main), (21, 0, lane), (22, 0, minor), (23, 0.14, walk), (31, -3.2, wet)):
                 for p in polys(geom.buffer(0)):
-                    p = p.simplify(0.05)
+                    p = p.simplify(0.05 if layer != 24 else .25)
                     if p.area < 0.5:
                         continue
                     t = tri(p, ox, oz)
@@ -170,8 +203,8 @@ def main():
                 if segs:
                     k.append([0.14, 1, b64([min(65535, max(0, v)) for v in segs], 'H')])
             # centre dashes on two-way main roads
-            for ln, w, c, two in near:
-                if c > 1 or not two or w < 8:
+            for ln, w, c, two, lk in near:
+                if c > 1 or not two or w < 8 or lk == 9:
                     continue
                 part = ln.intersection(rect)
                 for s in (part.geoms if hasattr(part, 'geoms') else [part]):
@@ -192,10 +225,12 @@ def main():
             foot = []
             for b in bl:
                 ca, sa = math.cos(b[2]), math.sin(b[2])
-                foot.append(Polygon([(b[0] + ca * u - sa * v, b[1] + sa * u + ca * v) for u, v in ((-b[3] / 2, -b[4] / 2), (b[3] / 2, -b[4] / 2), (b[3] / 2, b[4] / 2), (-b[3] / 2, b[4] / 2))]).buffer(1.5))
-            keep_out = unary_union([allroad.buffer(1.5), walk, river] + foot) if near else unary_union([river] + foot)
-            for ln, w, c, _ in near:
-                gap = TREE_GAP.get(c)
+                f0 = -b[4] / 2 + (3.0 if b[12] == 2 else 0)              # a yard may hold a tree
+                foot.append(Polygon([(b[0] + ca * u - sa * v, b[1] + sa * u + ca * v) for u, v in ((-b[3] / 2, f0), (b[3] / 2, f0), (b[3] / 2, b[4] / 2), (-b[3] / 2, b[4] / 2))]).buffer(.7 if b[12] == 2 else 1.5))
+            deck = unary_union([l.buffer(w / 2 + 2.5, quad_segs=2) for l, w, c, _, lk in near if lk == 9]) if near else Polygon()
+            keep_out = unary_union([allroad.buffer(1.5), walk, river, deck] + foot) if near else unary_union([river] + foot)
+            for ln, w, c, _, lk in near:
+                gap = TREE_GAP.get(c) if not lk else {2: 34, 3: 60}.get(lk)
                 if not gap:
                     continue
                 part = ln.intersection(rect)
@@ -205,15 +240,39 @@ def main():
                     for side in (-1, 1):
                         d = rnd() * gap
                         while d < sgl.length:
-                            off = side * (w / 2 + (WALK if c <= 1 else 0) + 2.2 + rnd() * 2.5)
+                            off = side * (w / 2 + (WALK if c <= 1 else 0) + 2.2 + rnd() * 2.5) if not lk else side * (w / 2 + 1.9 + rnd() * .5)
                             a = sgl.interpolate(d)
                             b = sgl.interpolate(min(sgl.length, d + 0.5))
                             dx, dz = b.x - a.x, b.y - a.y
                             L = math.hypot(dx, dz) or 1
                             x, z = a.x - dz / L * off, a.y + dx / L * off
                             if rect.contains(Point(x, z)) and not keep_out.contains(Point(x, z)):
-                                trees.append([0 if rnd() < .6 else 1, round(x, 1), round(z, 1), round(.6 + rnd() * .4, 2), round(rnd() * 6.28, 2)])
+                                trees.append([0 if rnd() < .6 else 1, round(x, 1), round(z, 1), round((.6 if not lk else .42) + rnd() * (.4 if not lk else .22), 2), round(rnd() * 6.28, 2)])
                             d += gap * (.75 + rnd() * .5)
+            # neighbourhood parks: scattered trees
+            for k2 in ptree.query(rect, 'intersects'):
+                pk = parks[k2].intersection(rect)
+                want = min(16, int(pk.area / 260))
+                a0, b0, a1, b1 = pk.bounds if want else (0, 0, 0, 0)
+                for _ in range(want * 2):
+                    x, z = a0 + rnd() * (a1 - a0), b0 + rnd() * (b1 - b0)
+                    if want and pk.contains(Point(x, z)) and not keep_out.contains(Point(x, z)):
+                        trees.append([0 if rnd() < .5 else 1, round(x, 1), round(z, 1), round(.6 + rnd() * .45, 2), round(rnd() * 6.28, 2)])
+                        want -= 1
+            # electricity poles along the galis; the game hangs wires between neighbours in this list
+            for ln, w, c, _, lk in near:
+                if lk not in (1, 3) or ln.length < 30:
+                    continue
+                side = 1 if int(ln.coords[0][0] * 10) % 2 else -1
+                d = 6.0
+                while d < ln.length - 3:
+                    a, b = ln.interpolate(d), ln.interpolate(min(ln.length, d + .5))
+                    L = math.hypot(b.x - a.x, b.y - a.y) or 1
+                    dx, dz = (b.x - a.x) / L, (b.y - a.y) / L
+                    x, z = a.x - dz * side * (w / 2 + .15), a.y + dx * side * (w / 2 + .15)
+                    if rect.contains(Point(x, z)) and not allroad.contains(Point(x, z)) and not deck.contains(Point(x, z)):
+                        trees.append([4, round(x, 1), round(z, 1), 1, round(math.atan2(dx, dz), 2)])
+                    d += 31
             # river walls
             if not wet.is_empty:
                 for p in polys(wet):
@@ -237,6 +296,36 @@ def main():
             regions[f'{i // REGION}_{j // REGION}'][f'{i},{j}'] = dict(g=g, b=b64([min(65535, max(0, v)) for v in bv], 'H') if bv else '', bl=1, o=[], k=k, t=trees, l=l, m=m)
             stats['trees'] += len(trees)
             stats['tiles'] += 1
+        return dict(regions), dict(stats)
+
+    global COLUMN
+    COLUMN = column
+    regions, stats = defaultdict(dict), defaultdict(int)
+    with multiprocessing.get_context('fork').Pool(max(2, (os.cpu_count() or 4) - 3)) as pool:
+        for rg, st in pool.imap(run_column, range(i0, i0 + ni), chunksize=2):
+            for k, v in rg.items():
+                regions[k].update(v)
+            for k, v in st.items():
+                stats[k] += v
+
+    # the network of the smaller streets, by the region its middle lies in; a street's ends carry their place
+    net = defaultdict(lambda: dict(n={}, e=[], j=[]))
+    where = lambda x, z: f'{int((x - cx0) // T) // REGION}_{int((z - cz0) // T) // REGION}'
+    at_node = defaultdict(set)
+    for c, o, w, n, a, b, p, look in streets['edges']:
+        m = len(p) // 4 * 2
+        key = where(p[m], p[m + 1])
+        net[key]['e'].append([c, o, w, n, a, b, p])
+        for q in (a, b):
+            net[key]['n'][q] = streets['nodes'][str(q)]
+            at_node[q].add(key)
+    for j in streets['joins']:
+        for key in at_node[j[0]]:
+            net[key]['j'].append(j)
+    for key, s_ in net.items():
+        if key in regions or s_['e']:
+            regions[key]['_s'] = dict(n=[[k, *v] for k, v in s_['n'].items()], e=s_['e'], j=s_['j'])
+
 
     for name in os.listdir(DATA):          # clear old outer tiles
         if name.startswith('o_') and name.endswith('.json'):
@@ -245,13 +334,13 @@ def main():
     for key, tiles in regions.items():
         path = os.path.join(DATA, f'o_{key}.json')
         with open(path, 'w') as f:
-            json.dump(tiles, f, separators=(',', ':'))
+            json.dump(tiles, f, separators=(',', ':'), ensure_ascii=False)
         total += os.path.getsize(path)
     # the land under the whole map: box + margin, minus Ricky's core square, minus the river (bridges keep land
     # under the deck). Without the holes the land would cover the Gomti's water, which lies 3.2 m lower.
     M = 2600
     land = box(BOX['x0'] - M, BOX['z0'] - M, BOX['x0'] + ni * T + M, BOX['z0'] + nj * T + M).difference(core_rect)
-    decks = unary_union([l.buffer(w / 2 + 0.3, quad_segs=2, cap_style='flat') for l, w, c, _ in pieces if river.intersects(l)])
+    decks = unary_union([l.buffer(w / 2 + 0.3, quad_segs=2, cap_style='flat') for l, w, c, *_ in pieces if river.intersects(l)])
     land = clean(land.difference(clean(river.difference(decks))))
     LV, LI = [], []
     for poly in polys(land):

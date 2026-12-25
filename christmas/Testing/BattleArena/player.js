@@ -1,0 +1,54 @@
+/* The rider of the game on foot, only for this test: reads the game's own hero file, changes nothing in it. */
+import { Fighter, wrap } from '../../Characters/Shared/fighter.js';
+import { keyed, clamp, noise, ss } from '../../Characters/Shared/rig.js';
+import { step, legs } from '../../Animations/Shared/gait.js';
+const T = window.THREE, S = Math.sin, C = Math.cos, PI = Math.PI, b64 = (s, A) => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new A(u.buffer); };
+const BASE = { y: -.03, azL: .02, azR: .02, eL: .25, eR: .25, axL: .05, axR: .05 };
+const G = { y: -.10, rx: .06, cx: .08, ry: -.25, cy: .15, lzL: .16, lzR: -.18, lpR: .2, axL: -.6, azL: .25, eL: 1.3, axR: -.35, azR: .45, eR: 1.2, wxR: -.5 };
+export const CLIPS = {
+  idle: { loop: true, dur: 0, blend: .2, fn(p, t, a) { const b = S(a.time * 2); p.cx += b * .02; p.y += b * .004; p.hy += .05 * noise(a.time * .5); } },
+  guard: { loop: true, dur: 0, blend: .18, fn(p, t, a) { Object.assign(p, G); p.y += .008 * S(a.time * 3); } },
+  run: { loop: true, dur: 0, phase: 1, blend: .15, fn(p, t, a, dt) { const v = clamp(a.speed / 5, .25, 1), st = .55 + .75 * v, ph = step(a, dt, st, .42), q = ph * 2 * PI; legs(p, ph, { stride: st, duty: .42, lift: .08 + .2 * v, heel: .5 + .5 * v, x: -.06, fold: .4 * v }); p.y = -.05 - .03 * v + .03 * C(q * 2 + 2.4); p.rx = .05 + .13 * v; p.ry = .10 * S(q); p.cy = -.2 * S(q); p.axL = .05 + .75 * v * S(q); p.axR = .05 - .75 * v * S(q); p.eL = .5 + .9 * v; p.eR = .5 + .9 * v; p.azL = .1; p.azR = .1; p.hx = -.08 * v; } },
+  cutA: keyed(.52, [{ t: 0, ...G }, { t: .15, ry: -.5, cy: -.5, axR: -2.3, azR: .7, eR: 1.2, lzL: .1, e: 'o' }, { t: .27, ry: .35, cy: .5, rx: .2, axR: -1.0, ayR: .7, azR: -.1, eR: .15, lzL: .42, lzR: -.25, lpR: .5, y: -.14, e: 'i' }, { t: .36, axR: -.4, ayR: .9 }, { t: .52, ...G }], { base: BASE, blend: .07, ev: [[.18, 'swing'], [.25, 'hit', { hand: 'S', r: .28, dmg: 11, push: .8 }]] }),
+  cutB: keyed(.56, [{ t: 0, ...G }, { t: .16, ry: .4, cy: .55, axR: -1.1, ayR: 1.1, eR: 1.0, azR: 0, e: 'o' }, { t: .29, ry: -.35, cy: -.45, axR: -1.35, ayR: -.6, azR: .6, eR: .1, lzR: .35, lzL: -.25, y: -.13, e: 'i' }, { t: .56, ...G, base: 0 }], { base: BASE, blend: .07, ev: [[.2, 'swing'], [.27, 'hit', { hand: 'S', r: .28, dmg: 13, push: 1 }]] }),
+  roll: keyed(.6, [{ t: 0 }, { t: .15, y: -.45, rx: .9, sx: .3, cx: .5, hx: .6, axL: -1.1, axR: -1.1, eL: 1.5, eR: 1.5, e: 'l' }, { t: .45, y: -.52, rx: 6.0, cx: .6, e: 'l' }, { t: .6, y: -.15, rx: 6.283, cx: .1, sx: 0, hx: 0, axL: 0, axR: 0, eL: .6, eR: .6, e: 'l' }], { base: BASE, blend: .05, ev: [[.02, 'roll']], add: (p, t) => { const k = ss(.05, .15, t) * ss(.58, .48, t); p.lyL += k * .45; p.lyR += k * .4; p.lzL += k * .25 * C(p.rx) ; p.lzR += k * .2 * C(p.rx); p.y += k * .10; } }),
+  hurt: keyed(.45, [{ t: 0 }, { t: .1, rx: -.25, cx: -.3, hx: .2, axL: -.6, axR: -.6, azL: .8, azR: .8, lzR: -.3, y: -.08, e: 'o' }, { t: .45, base: 1 }], { base: BASE, blend: .04 }),
+  down: keyed(.9, [{ t: 0 }, { t: .3, y: -.35, rx: -.5, axL: -.9, axR: -.9, azL: .9, azR: .9, lzL: .3, lzR: .2 }, { t: .62, y: -.76, z: -.35, rx: -1.45, sx: -.05, lzL: .42, lzR: .32, lpL: -.9, lpR: -.8, axL: -.2, axR: -.3, azL: 1.0, azR: 1.2, hx: .1, e: 'i' }, { t: .9 }], { base: BASE, blend: .08, hold: 1 }),
+  help: { loop: true, dur: 0, blend: .25, fn(p, t, a) { Object.assign(p, { y: -.42, rx: .30, sx: .1, cx: .2, lzL: .35, lzR: -.40, lpR: 1.1, axL: -1.0, axR: -1.0, eL: .6 + .15 * S(a.time * 5), eR: .6 - .15 * S(a.time * 5), azL: .1, azR: .1 }); } },
+  cower: { loop: true, dur: 0, blend: .3, fn(p, t, a) { Object.assign(p, { y: -.40, rx: .30, sx: .3, cx: .35, hx: .3, lzL: .12, lzR: -.12, kL: .2, kR: .2, lpL: .4, lpR: .4, axL: -1.7, axR: -1.7, ayL: .5, ayR: .5, eL: 2.0, eR: 2.0 }); p.x += .006 * S(a.time * 37); p.cz += .008 * S(a.time * 31); } }
+};
+const NAMES = ['pelvis', 'chest', 'head', 'armL', 'foreL', 'handL', 'armR', 'foreR', 'handR', 'thighL', 'shinL', 'metaL', 'thighR', 'shinR', 'metaR'], PAR = [-1, 0, 1, 1, 3, 4, 1, 6, 7, 0, 9, 10, 0, 12, 13];
+let G0 = null;
+async function hero() {
+  if (G0) return G0; const root = new URL('../../../data/', import.meta.url).href, d = await (await fetch(root + 'fly_hero.json')).json(), t = await new T.TextureLoader().loadAsync(root + 'rider_hero.webp'); t.flipY = false; t.encoding = T.sRGBEncoding; t.anisotropy = 4;
+  const g = new T.BufferGeometry(), p = b64(d.p, Int16Array), u = b64(d.u, Int16Array), P = Float32Array.from(p, x => x / 1000), U = Float32Array.from(u, x => x / 16384); g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setAttribute('normal', new T.BufferAttribute(b64(d.N, Int8Array), 3, true)); g.setAttribute('uv', new T.BufferAttribute(U, 2)); g.setAttribute('color', new T.BufferAttribute(b64(d.c, Uint8Array), 4, true)); g.setAttribute('lay', new T.BufferAttribute(b64(d.l, Uint8Array), 1)); g.setAttribute('skinIndex', new T.BufferAttribute(b64(d.b, Uint8Array), 4)); g.setAttribute('skinWeight', new T.BufferAttribute(b64(d.w, Uint8Array), 4, true)); g.setIndex(new T.BufferAttribute(b64(d.i, Uint16Array), 1));
+  return G0 = { g, t, J: d.J };
+}
+function mat(t, tint) { const m = new T.MeshStandardMaterial({ map: t, vertexColors: true, roughness: .82 }); m.userData.u = { uFade: { value: 0 }, uHurt: { value: 0 }, uFrost: { value: 0 } }; m.onBeforeCompile = s => { Object.assign(s.uniforms, m.userData.u, { uTi: { value: new T.Color(tint || 0xffffff) } }); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float lay;varying float vL;').replace('#include <color_vertex>', '#include <color_vertex>\nvL=lay;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vL;uniform vec3 uTi;uniform float uHurt;').replace('#include <map_fragment>', 'vec4 tx=texture2D(map,vUv);if(vL>119.5){if(vL<120.5&&tx.a<.5)discard;diffuseColor.rgb*=tx.rgb;}diffuseColor.a=1.;').replace('#include <color_fragment>', 'diffuseColor.rgb*=vColor.rgb*vColor.rgb*uTi;').replace('#include <dithering_fragment>', '#include <dithering_fragment>\ngl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(.7,.05,.03),uHurt*.4);'); }; return m; }
+const PARTS = [['head', 'head', .14, 1, [0, .12, 0]], ['chest', 'pelvis', .20, 1], ['thighL', 'metaL', .11, 1], ['thighR', 'metaR', .11, 1]];
+
+export class Player extends Fighter {
+  constructor(o = {}) { super({ name: 'Player', role: 'player', hp: 100, r: .32, turnRate: 13, accel: 14, parts: PARTS, poise: 14, ...o }); this.inp = { x: 0, z: 0, hit: false, roll: false, help: false }; this.busy = 0; this.combo = 0; this.free = true; }
+  static async make(o = {}) {
+    const p = new Player(o), h = await hero(), B = h.J.slice(0, 15).map((j, i) => { const b = new T.Bone(); b.name = NAMES[i]; b.userData.w = new T.Vector3(...j); return b; }); for (const s of [['L', 11], ['R', 14]]) { const b = new T.Bone(); b.name = 'toe' + s[0]; b.userData.w = new T.Vector3(h.J[s[1]][0], .03, h.J[s[1]][2] + .13); B.push(b); }
+    const par = [...PAR, 11, 14]; B.forEach((b, i) => { b.position.copy(b.userData.w); if (par[i] >= 0) { b.position.sub(B[par[i]].userData.w); B[par[i]].add(b); } }); B[0].updateMatrixWorld(true); const by = {}; B.forEach(b => { by[b.name] = b; b.userData.rest = b.position.clone(); b.userData.restW = b.userData.w; }); p.K = { bones: B, by }; p.group.add(B[0]);
+    const m = new T.SkinnedMesh(h.g, mat(h.t, o.tint)); m.bind(new T.Skeleton(B.slice(0, 15)), new T.Matrix4()); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; p.group.add(m); p.mats = [m.material];
+    if (!o.role || o.role === 'player') { /* sword: plain curved blade, brass guard */ const s = p.sword = new T.Group(), sh = new T.Shape(); sh.moveTo(0, 0); sh.quadraticCurveTo(.02, .45, .16, .86); sh.quadraticCurveTo(.075, .5, .045, 0); const bl = new T.Mesh(new T.ExtrudeGeometry(sh, { depth: .006, bevelEnabled: true, bevelSize: .004, bevelThickness: .004, bevelSegments: 1, curveSegments: 10 }), new T.MeshStandardMaterial({ color: 0xc8d0d8, metalness: .85, roughness: .28 })), br = new T.MeshStandardMaterial({ color: 0xa87a30, metalness: .8, roughness: .4 }), gd = new T.Mesh(new T.CylinderGeometry(.055, .06, .02, 14), br), gr = new T.Mesh(new T.CylinderGeometry(.016, .018, .13, 10), new T.MeshStandardMaterial({ color: 0x3a1410, roughness: .8 })), pm = new T.Mesh(new T.SphereGeometry(.028, 12, 8), br); bl.position.set(-.022, .02, -.003); gr.position.y = -.07; pm.position.y = -.145; s.add(bl, gd, gr, pm); s.traverse(q => { q.castShadow = true; }); s.position.set(-.004, -.09, .03); s.rotation.set(1.75, 0, 0); by.handR.add(s); }
+    p.finish(p.K, CLIPS, BASE, 'idle', { eye: 1.6, lookSpeed: 8 }); return p;
+  }
+  hand(h) { if (h !== 'S') return super.hand(h); this.sword.updateWorldMatrix(true, false); return [.25, .55, .85].map(y => new T.Vector3(.05, y, 0).applyMatrix4(this.sword.matrixWorld)); }
+  guard(n) { return this.an.name === 'roll' && this.an.t < .45 ? 0 : n; }
+  onHurt(n) { if (n > 5) { this.an.play('hurt', { restart: 1 }); this.busy = .32; } }
+  die() { this.alive = false; this.stop(); this.an.play('down', { restart: 1 }); this.fire('dead'); this.back = 5; }
+  think(dt, world) {
+    const i = this.inp, an = this.an; this.busy = Math.max(0, this.busy - dt);
+    if (this.role === 'person') { if (this.alive) an.play(this.scared ? 'cower' : 'idle'); return; }
+    if (!this.alive) { this.back -= dt; if (this.back < 0) { this.alive = true; this.hp = this.max; an.play('idle', { blend: .8 }); this.fire('up'); } return; }
+    this.hp = Math.min(this.max, this.hp + dt * 1.4); const l = Math.hypot(i.x, i.z);
+    if (i.roll && !this.busy) { i.roll = false; an.play('roll', { restart: 1 }); this.busy = .56; this.rd = l > .2 ? Math.atan2(i.x, i.z) : this.yaw; this.yaw = this.rd; this.wantYaw = this.rd; }
+    if (an.name === 'roll' && !an.done) { this.go(this.fwd(new T.Vector3()), 6.4); return; }
+    if (i.hit && this.busy < .12) { i.hit = false; an.play(this.combo++ % 2 ? 'cutB' : 'cutA', { restart: 1 }); this.busy = .46; const f = this.foe; if (f && f.gone < .5 && this.dist(f) < 4.5) { this.yaw = this.wantYaw = this.yawTo(f); } this.lung = .22; }
+    if (/^cut/.test(an.name) && !an.done) { this.lung -= dt; this.go(this.fwd(new T.Vector3()), this.lung > 0 ? 3.6 : .2); return; } if (this.busy > .05) { this.stop(); return; }
+    i.hit = false; if (l > .12) { this.go(new T.Vector3(i.x, 0, i.z), 5.4 * Math.min(1, l)); this.wantYaw = Math.atan2(i.x, i.z); an.play('run'); } else { this.stop(); const near = this.foe && this.foe.alive && this.foe.gone < .5 && this.dist(this.foe) < 6; if (i.help && this.helping) an.play('help'); else if (near) { an.play('guard'); this.wantYaw = this.yawTo(this.foe); } else an.play('idle'); } this.lookAt(this.foe && this.foe.alive && this.foe.gone < .5 && this.dist(this.foe) < 14 ? this.foe : null);
+  }
+}

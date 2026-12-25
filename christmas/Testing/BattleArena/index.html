@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="hi-Latn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>Awadh Undercity: Christmas Horror test arena</title>
+<style>
+:root{--ink:#eceff3;--dim:#9aa4b2;--line:rgba(255,255,255,.14);--bg:rgba(13,16,21,.72);--red:#c8372c;--gold:#d9a441;--ice:#6fb6dd}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overflow:hidden;background:#14171c;color:var(--ink);font:500 14px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+#view canvas{display:block;position:fixed;inset:0;outline:0}
+button,select{font:inherit;color:var(--ink);background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:7px;padding:8px 12px;min-height:36px;cursor:pointer}button:hover{background:rgba(255,255,255,.14)}button.on{background:var(--ink);color:#14171c;border-color:var(--ink)}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--ice);outline-offset:2px}select option{color:#111}
+.top{position:fixed;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));display:flex;justify-content:space-between;gap:12px;pointer-events:none}.bar{width:min(38vw,380px)}.bar b{display:block;font-weight:650;font-size:15px;text-shadow:0 1px 3px #000}.bar.r{text-align:right}
+.hp{height:10px;background:rgba(0,0,0,.55);border-radius:3px;overflow:hidden;margin-top:4px}.hp i{display:block;height:100%;background:var(--gold);transform-origin:left;transition:transform .15s}.r .hp i{background:var(--red);transform-origin:right}.st{height:4px;width:70%}.st i{background:var(--ice)}
+#fps{position:fixed;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);font-size:12px;font-variant-numeric:tabular-nums;color:var(--dim);background:var(--bg);padding:3px 9px;border-radius:5px}
+#msg{position:fixed;left:50%;top:19%;transform:translateX(-50%);font-size:clamp(18px,3.4vw,28px);font-weight:650;text-shadow:0 2px 10px #000;opacity:0;transition:opacity .3s;pointer-events:none;text-align:center;width:90%}#msg.on{opacity:1}
+#help{position:fixed;left:50%;bottom:24%;transform:translateX(-50%);width:min(70vw,280px);text-align:center;opacity:0;transition:opacity .25s;pointer-events:none;text-shadow:0 1px 4px #000}#help.on{opacity:1}
+#me{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));width:min(34vw,210px);pointer-events:none;font-size:13px;text-shadow:0 1px 3px #000}#me .hp i{background:#7cc47a}
+#side{position:fixed;right:max(12px,env(safe-area-inset-right));top:66px;bottom:max(12px,env(safe-area-inset-bottom));width:262px;display:none;flex-direction:column;gap:12px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px;overflow:auto;touch-action:pan-y;backdrop-filter:blur(6px)}body.open #side{display:flex}
+#side h2{font-size:13px;font-weight:650;margin:0 0 7px;color:var(--dim)}.g{display:flex;flex-wrap:wrap;gap:6px}#side label{display:grid;grid-template-columns:76px 1fr;align-items:center;gap:10px;margin:7px 0;font-size:13px}input[type=range]{width:100%;accent-color:var(--ink);height:24px;margin:0}
+#more{position:fixed;right:max(12px,env(safe-area-inset-right));top:60px;background:var(--bg)}body.open #more{right:286px}#aBox{display:none}body[data-mode=anim] #aBox{display:block}#aBox .g button{font-size:13px;padding:6px 9px;min-height:32px}
+body:not([data-mode=fight]) .top,body:not([data-mode=fight]) #me,body:not([data-mode=fight]) .pad{display:none}
+.pad{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(20px,env(safe-area-inset-bottom));display:none;gap:12px;align-items:flex-end}@media(pointer:coarse){.pad{display:flex}}.pad button{width:74px;height:74px;border-radius:50%;background:var(--bg);font-weight:650;padding:0}#bHit{width:88px;height:88px;border-color:var(--gold)}body.open .pad{display:none}
+#joy{position:fixed;width:112px;height:112px;margin:-56px;border-radius:50%;border:1px solid var(--line);background:rgba(13,16,21,.35);display:none;pointer-events:none}#joy.on{display:block}#joy i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border-radius:50%;background:rgba(236,239,243,.7)}
+#keys{color:var(--dim);font-size:13px;margin:0}@media(pointer:coarse){#keys{display:none}}
+#load{position:fixed;inset:0;background:#14171c;display:grid;place-content:center;text-align:center;transition:opacity .7s;z-index:9}#load.off{opacity:0;pointer-events:none}#load h1{font-size:clamp(24px,5vw,40px);font-weight:700;letter-spacing:-.01em;margin:0 0 8px}#load p{margin:0;color:var(--dim)}
+@media(max-width:560px){#side{width:auto;left:12px;top:auto;height:52vh}body.open #more{right:12px}.bar b{font-size:13px}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body data-mode="fight">
+<div id="view"></div>
+<div class="top"><div class="bar"><b>Dark Santa</b><div class="hp" id="hpS"><i></i></div><div class="hp st" id="stS"><i></i></div></div><div class="bar r"><b>Krampus</b><div class="hp" id="hpK"><i></i></div></div></div>
+<div id="fps">FPS</div><div id="msg" role="status"></div><div id="help"><span></span><div class="hp"><i style="transform:scaleX(0)"></i></div></div><div id="me">Rider<div class="hp" id="hpP"><i></i></div></div>
+<div id="joy"><i></i></div><div class="pad"><button id="bRoll">Bacho</button><button id="bHit">Talwar</button></div>
+<button id="more">Panel</button>
+<aside id="side">
+<div class="g"><button data-m="fight" class="on">Ladai</button><button data-m="anim">Animation</button><button data-m="size">Naap</button></div>
+<div class="g"><button id="again">Phir se</button><button id="auto" class="on">Khud chale</button><button id="film">Film camera</button><button id="hit">Hitbox</button><button id="mood">Raat</button><button id="mute" class="on">Awaaz</button></div>
+<div id="aBox"><h2>Krampus</h2><div class="g" id="aK"></div><h2 style="margin-top:12px">Dark Santa</h2><div class="g" id="aS"></div></div>
+<div><h2>Barf</h2><label>Kitni<input id="sI" type="range" min="0" max="1" step=".01" value=".55"></label><label>Hawa<input id="sW" type="range" min="0" max="9" step=".1" value="1.6"></label><label>Daana<input id="sS" type="range" min=".5" max="2.2" step=".05" value="1"></label><label>Jami barf<input id="sC" type="range" min="0" max="1" step=".01" value="0"></label></div>
+<div><h2>Test</h2><label>Raftaar<input id="sT" type="range" min="0" max="1.5" step=".05" value="1"></label><label>Graphics<select id="gfx"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option><option value="ultra">Ultra</option></select></label></div>
+<p id="keys">WASD chalna, J ya click talwar, Space bachna, mouse kheenchkar camera, R phir se</p>
+</aside>
+<div id="load"><div><h1>Christmas Horror</h1><p>Load ho raha hai…</p></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.149.0/three.min.js"></script>
+<script>if(!window.THREE)document.querySelector('#load p').textContent='Three.js load nahi hua, internet check karo';</script>
+<script type="module" src="./arena.js"></script>
+</body></html>

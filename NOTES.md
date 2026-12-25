@@ -10,6 +10,7 @@ No brands, no faces, no emblems, no phone numbers.
 ## Hazratganj (from Ricky's street video, Dec 2026)
 `src/blender/hz.py` (models hza, hzb, hzc, hzd; `ONLY=hza` builds one), wiring `src/steps/hz.py`. Road frame 7 (BLW/BLU): t runs from the flag mast crossing north-west, 850 m; o>0 is the north-east side.
 Row function `ganj()` makes the cream and pink arcaded front, `front()` a lit shop with a black board. All names on boards are invented.
+The finished models are then set on the real plots by `src/landmarks/hazratganj.py` (run it after changing hz.py). `hzw` is the long arched building by itself: `washMat()` lights it in changing colours after dark.
 Night: anything on layer WH (30) with gl above .87 glows (shop glass, sign letters, lanterns).
 Crowd frame 13 and carts use frame 7.
 

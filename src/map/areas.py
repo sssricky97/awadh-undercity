@@ -18,13 +18,13 @@ Rules (agreed 22 Dec 2026, see docs/lucknow-map-plan.md):
 
 Output (game metres, x east, z south):
 {"v": 1, "fetched": ..., "box": [x0, z0, x1, z1],
- "areas":  [{"id", "n", "hi", "lv", "src", "c": [x, z], "parts": [part, ...], "note", "in"}],
+ "areas":  [{"id", "n", "hi", "lv", "src", "c": [x, z], "parts": [part, ...], "note", "in", "gate"}],
  "points": [{"n", "hi", "lv": 2, "kind", "c": [x, z], "in": "<area id>"}]}
 A part is a list of rings, each a flat list [x, z, x, z, ...]: the outer ring first, then holes.
 Most areas have one part; an area cut by the river or a real outline can have several.
-`in` (level 2 only) is the level-1 area it lies in.
+`in` (level 2 only) is the level-1 area it lies in. `gate`: name boards where roads enter it, [x, z, heading of someone riding in, road width].
 """
-import json, math, os, re
+import glob, json, math, os, re
 
 import shapely
 from shapely.geometry import LineString, MultiLineString, MultiPoint, Point, Polygon, box
@@ -281,19 +281,26 @@ def sub_shapes(subs, by_id):
                 if len(hit):
                     groups.setdefault(lab[hit[0]], []).append(cell)
             cells = {k: unary_union(v) for k, v in groups.items()}
+        drawn = unary_union([sb['ring'] for sb in mine if sb.get('ring')] or [Point(0, 0).buffer(0)])
         for k, sb in enumerate(mine):
-            if k not in cells:
+            if sb.get('ring'):          # drawn by hand: all of it, except the outlines OSM knows inside
+                g = sb['ring'].intersection(parent).difference(unary_union([o['g'] for o in subs if o is not sb and o['src'] == 'osm' and not re.search(r' Khand\b', o['n'])] or [Point(0, 0).buffer(0)]))
+            elif k not in cells:
                 continue
-            g = cells[k].buffer(0).intersection(sb['g'].buffer(SUB_PAD)).intersection(parent)
+            else:
+                g = cells[k].buffer(0).intersection(sb['g'].buffer(SUB_PAD)).intersection(parent)
+                if g.intersects(drawn):
+                    g = g.difference(drawn.difference(sb['g']))
             parts = geom_out(g)
             if not parts:
                 continue
             slug = re.sub(r'[^a-z0-9]+', '-', sb['n'].lower()).strip('-')
             seen[slug] = seen.get(slug, 0) + 1
+            gate = [b for b in sb.get('gate') or [] if g.contains(Point(b[:2]))]
             c = sb['g'].representative_point()
             res.append(dict(id='sub-' + slug + ('' if seen[slug] == 1 else f'-{seen[slug]}'), n=sb['n'],
                             hi=sb['hi'] or hindi_of(sb['n'], W), lv=2, src=sb['src'],
-                            c=[round(c.x), round(c.y)], parts=parts, **{'in': pid}))
+                            c=[round(c.x), round(c.y)], parts=parts, **({'gate': gate} if gate else {}), **{'in': pid}))
     return res
 
 
@@ -346,8 +353,10 @@ def main():
     # Seeds: each area's centre plus the OSM things that name it (evidence.py), so a line falls
     # between "Hazratganj Police Station" and "Narhi ..." rather than midway between two centres.
     ev = evidence(A)
+    side = lambda g: min(range(len(banks)), key=lambda i: banks[i].distance(g.representative_point()))
     for a in A:
         a['shape'] = None
+        a['side'] = side(Point(a['c']))   # leftovers are never given to an area across the river
     for bank in banks:
         members = [a for a in A if bank.buffer(1).contains(Point(a['c']))]
         if not members:
@@ -397,7 +406,7 @@ def main():
         for piece in (rest.geoms if hasattr(rest, 'geoms') else [rest]):
             if piece.is_empty:
                 continue
-            best = max((q for q in A if q is not a and q['shape'] is not None),
+            best = max((q for q in A if q is not a and q['shape'] is not None and q['side'] == side(piece)),
                        key=lambda q: piece.buffer(2).intersection(q['shape'].boundary).length)
             best['shape'] = best['shape'].union(piece)
 
@@ -419,7 +428,7 @@ def main():
         for piece in (lo.geoms if hasattr(lo, 'geoms') else [lo]):
             best, touch = None, 0
             for b in A:
-                if b['src'] != 'approx':
+                if b['src'] != 'approx' or b['side'] != side(piece):
                     continue
                 t = piece.buffer(2).intersection(b['shape'].boundary).length
                 if t > touch:
@@ -430,17 +439,23 @@ def main():
     # 3b. sub-areas (#9): gather them, then let an area claim the ones its spec names (an
     # approximate line that put Gomti Nagar's khands in Chinhat is moved to take them in)
     taken = {s.get('osm', '').lower() for s in spec} | {a['n'].lower() for a in A}
-    subs = sub_cores(places, taken, frame) + [dict(n=x['n'], hi=x.get('hi', ''), src='point', g=Point(x['at']).buffer(SUB_POINT - SUB_PAD))
-                                             for x in json.load(open(os.path.join(HERE, 'areas_list.json'))).get('subs', [])]
+    mine = json.load(open(os.path.join(HERE, 'areas_list.json'))).get('subs', [])      # at = only a point
+    # Gomti Nagar's khands: one file each in khands/ (made by khands.py), instead of what OSM has of them ("Viraj Khand", "Viraj Khand 5"...)
+    mine += [json.load(open(p)) for p in sorted(glob.glob(os.path.join(HERE, 'khands', '*.json')))]
+    ringed = [x['n'] for x in mine if 'rings' in x]
+    shape = lambda x: unary_union([Polygon(list(zip(r[0::2], r[1::2]))).buffer(0) for r in x['rings']])
+    subs = [s for s in sub_cores(places, taken, frame) if not any(s['n'] == n or s['n'].startswith(n + ' ') for n in ringed)] + \
+           [dict(n=x['n'], hi=x.get('hi', ''), src='approx' if 'rings' in x else 'point', gate=[b[:4] for b in x.get('boards', [])], at_in=x.get('in'),
+                 g=shape(x).buffer(-20) if 'rings' in x else Point(x['at']).buffer(SUB_POINT - SUB_PAD), ring=shape(x) if 'rings' in x else None) for x in mine]
     by_id = {a['id']: a for a in A}
     claims = [(re.compile(s['claims']), s['id']) for s in spec if s.get('claims')]
     theirs = lambda pid: unary_union([Point(e['x'], e['z']).buffer(250) for e in ev['train'] if e['a'] != pid] or [Point(0, 0).buffer(0)])
     bank_of = lambda g: next((b for b in banks if b.contains(g.representative_point())), frame)
     for sb in subs:
-        sb['in'] = next((i for rx, i in claims if rx.search(sb['n'])), None)
+        sb['in'] = sb.get('at_in') or next((i for rx, i in claims if rx.search(sb['n'])), None)
         if sb['in']:
-            reach = sb['g'].buffer(SUB_PAD).intersection(bank_of(sb['g']))
-            reach = reach.difference(theirs(sb['in']))
+            reach = (sb.get('ring') or sb['g'].buffer(SUB_PAD)).intersection(bank_of(sb['g']))
+            if not sb.get('ring'): reach = reach.difference(theirs(sb['in']))
             for a in A:
                 a['shape'] = a['shape'].union(reach) if a['id'] == sb['in'] else a['shape'].difference(reach)
     # close the gaps between a claiming area and the khands it took, on its own bank only
@@ -499,6 +514,10 @@ def main():
         json.dump(data, f, ensure_ascii=False, separators=(',', ':'))
 
     km2 = lambda g: g.area / 1e6
+    for a in A:
+        over = a['shape'].difference(banks[a['side']].buffer(60)).area / 1e6
+        if a['src'] == 'approx' and over > .02:
+            print(f'  WARNING {a["id"]} reaches {over:.2f} km2 across the river')
     print(f'{len(out)} major areas ({sum(a["src"] == "osm" for a in out)} with real OSM outlines), '
           f'{len(small)} small OSM outlines, {len(points)} level-2 points')
     print(f'{len(sub_out)} sub-areas ({sum(1 for q in sub_out if not q["hi"])} without Hindi: '

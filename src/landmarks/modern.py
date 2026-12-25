@@ -150,31 +150,178 @@ def ganjmall():
     return m
 
 
+def joints(m, x0, x1, z, y0, y1, dy=1.5, dx=0, tint=0x9aa0a6, t=.07):
+    """Thin lines between wall panels, on a wall facing +z."""
+    n = max(1, round((y1 - y0) / dy))
+    for i in range(1, n):
+        y = y0 + (y1 - y0) * i / n; m.face([(x0, y - t, z), (x1, y - t, z), (x1, y + t, z), (x0, y + t, z)], PLAIN, tint)
+    n = max(1, round((x1 - x0) / dx)) if dx else 1
+    for i in range(1, n):
+        x = x0 + (x1 - x0) * i / n; m.face([(x - t, y0, z), (x + t, y0, z), (x + t, y1, z), (x - t, y1, z)], PLAIN, tint)
+
+
+def panel(m, x0, x1, z, deep, y0, y1, tint, dy=1.5, dx=0, line=0x9aa0a6, gloss=.25):
+    """A block of wall panels standing `deep` metres out of a wall at z."""
+    m.box((x0 + x1) / 2, z + deep / 2 - .1, x1 - x0, deep + .2, y0, y1, PLAIN, tint, gloss); joints(m, x0, x1, z + deep + .012, y0, y1, dy, dx, line)
+    m.face([(x0, y0, z), (x1, y0, z), (x1, y0, z + deep), (x0, y0, z + deep)], PLAIN, shade(tint, .7))
+
+
+ROAD = 21
+
+
 def funmall():
-    """Fun Mall: bright boxes of colour, a glass tower with a cinema screen and film strip, big FUN letters."""
-    X, Z, H_ = FUN; ring = local('funmall', X, Z, H_); m = Model(); C = [0xe8442e, 0xf7b51d, 0x2a9fd6, 0x7a3f98, 0x3bab5a]
-    zf = sorted(b for _, b in ring)[-2]; ring = [q for q in ring if q[1] <= zf + .01]      # the tower stands where the real porch is
-    m.prism(ring, 0, 20, PLAIN, 0xf2efe8, top=(CONCRETE, 0xc9c6bd), solid=True)
-    xs = [a for a, _ in ring]; a, b = min(xs) + 3, max(xs) - 3
-    m.box((a + b) / 2, zf + 7, b - a + 8, 16, 0, .1, PAVING, 0xf0e8dc)
-    glazed(m, a, b, zf + .3, .3, 5, 22)
-    n = 9; w = (b - a) / n
+    """Fun Mall: silver panels in a dark frame, a long glass band, a wing canopy over the door, slanted slabs along the steps;
+    the service road round the back, and the foot over bridge across Lohia Path."""
+    X, Z, H_ = FUN; ring = local('funmall', X, Z, H_); m = Model()
+    S, D, B, W_ = 0xc8ccd0, 0x3c4248, 0xddcfb4, 0xf0f1f0; F = 67.4; T = 1.5
+    m.prism(ring, 0, 26, PLAIN, S, .2, top=(CONCRETE, 0xb9bab6), solid=True)
+    # ---- front, to Lohia Path
+    m.box(0, F + .3, 60.8, .7, T, 6, PLAIN, 0xcdbb9a)
+    glazed(m, -29, -9.4, F + .7, T + .1, 5.5, 5, 0x2a2d30, 0xbfd6e0); glazed(m, 1.4, 27, F + .7, T + .1, 5.5, 6, 0x2a2d30, 0xbfd6e0); glazed(m, -8.4, .4, F + .75, T + .1, 5.0, 4, 0xd9dde0, 0xe8f4fa)
+    for x in (-29.6, -19.5, -9, 1, 10, 19, 27.6): m.box(x, F + .8, 1.1, .8, T, 6, PLAIN, B)
+    for x, w, c in ((-24.5, 7, 0xb3262a), (-14.5, 7, 0xf2b52a), (5.5, 7, 0x1f6fa8), (14.5, 7, 0xd9486a), (23.2, 6, 0x2f8a57)): m.box(x, F + 1.05, w, .3, 4.7, 5.6, PLAIN, c, .2)
+    panel(m, -19, 28, F, 1.0, 6, 7.4, W_, 2, 7)
+    glazed(m, -19, 3, F + .12, 7.4, 13.2, 7, 0x39434c, 0x2b3a48, 2); m.box(-8, F + .5, 22, 1.2, 13.2, 14.8, PLAIN, 0xd9dbd8)
+    glazed(m, 3, 20, F + 1.0, 7.4, 13, 9, 0x4a5661, 0x26343f, 1); panel(m, 3, 20, F, 1.2, 13, 14.8, W_, 2, 6)
+    panel(m, -19, 20, F, .8, 14.8, 16.6, S, 2, 3.2); glazed(m, -19, 20, F + .5, 16.6, 19.3, 13, 0xb9c0c4, 0x7fa6a8)
+    panel(m, -19.4, 28.4, F, 1.5, 19.3, 19.9, W_, 2); panel(m, -19, 20, F - .4, .9, 19.9, 27.6, S, 1.28, 3.2)
+    panel(m, -30.6, -19, F, 1.9, 6, 20.2, D, 1.4, 0, 0x22272b); panel(m, -30.6, -19, F - .6, 1.4, 20.2, 26, D, 1.4, 0, 0x22272b); panel(m, -27.6, -22, F + 1.9, .15, 7.6, 14.8, 0x343a40, 20)
+    panel(m, 20, 28.2, F, 1.9, 6, 28.2, D, 1.4, 0, 0x22272b); panel(m, 28.2, 31, F, 2.1, 6, 28.8, S, 1.6)
+    # wing canopy over the door, with two stays
+    c = [(-27.5, F + 8.2), (-23, F + 11.4), (-14, F + 12), (-5, F + 9.4), (1.5, F + 5), (3, F + .4), (-19, F + .4)]
+    m.prism(c, 11.7, 12.5, PLAIN, W_, .3)
+    for t in ears(c): m.face([(x, 11.7, z) for x, z in t][::-1], PLAIN, 0xd5d9da)
+    for x, z in ((-19, F + 6.5), (-9, F + 7.4), (-2, F + 4.6)): m.box(x, z, 2.6, 1.2, 11.6, 11.72, PLAIN, 0x3b4147)
+    for a, b in (((-6, 15.6, F + .6), (-14, 12.5, F + 10)), ((-2, 15.6, F + .6), (-4, 12.5, F + 7))): limb(m, a, b, .13, .13, 0xe3e6e7, 6)
+    m.text('फ़न मॉल', -8, F + .5, 8.2, 2.1, 0xfafafa, .25, font=HINDI)
+    m.text('FUN MALL', 8.2, F + .55, 22.2, 2.7, 0xe0392b, .5); m.box(8.2, F + .6, 18, .3, 21.3, 21.6, PLAIN, 0xf2b52a)
+    m.box(-24.8, F + 1.1, 9, .5, 21.4, 24.6, PLAIN, 0x16191c); m.text('CINEMA', -24.8, F + 1.35, 22.3, 1.35, 0xffd36b, .12)
+    # terrace, dark steps, sloping apron with slanted slabs
+    m.box(0, F + 5, 61, 9, 0, T, PLAIN, 0xd8cdb6, top=(PAVING, 0xe6e2da)); m.solid([(-30.5, F), (30.5, F), (30.5, F + 13), (-30.5, F + 13)])
+    for k in range(6): m.box(-9, F + 9.5 + .75 * (5 - k) + .37, 13, .75, 0, T * (k + 1) / 6.5, PLAIN, 0x4a5258)
+    for a, b in ((-30.5, -15.7), (-2.3, 30.5)):
+        m.face([(a, 0, F + 14), (b, 0, F + 14), (b, T, F + 9.5), (a, T, F + 9.5)], PLAIN, 0xd8cdb6); n = round((b - a) / 2.5)
+        for s, x in ((-1, a), (1, b)): f = [(x, 0, F + 9.5), (x, 0, F + 14), (x, T, F + 9.5)]; m.face(f if s < 0 else f[::-1], PLAIN, 0xbdb39d)
+        for i in range(n):
+            x = a + (b - a) * (i + .5) / n; p = [(x - .62, .42, F + 13.4), (x + .62, .42, F + 13.4), (x + .62, T + .42, F + 10), (x - .62, T + .42, F + 10)]
+            m.face(p, PLAIN, 0x6f7a80, .2); q = [(u, v - .3, w) for u, v, w in p]
+            for i0, i1 in ((0, 1), (1, 2), (3, 0)): m.face([q[i0], q[i1], p[i1], p[i0]], PLAIN, 0x4d565b)
+        m.box((a + b) / 2, F + 8.9, b - a - 1, .8, T, T + .35, PLAIN, 0xc9bda4, top=(PLAIN, 0x4c7a35))
+    for x in (-15.9, -2.1): limb(m, (x, T + 1, F + 9.4), (x, 1, F + 14), .06, .06, 0xcfd4d6, 5); [m.box(x, F + z, .1, .1, 0, y, PLAIN, 0xcfd4d6) for z, y in ((9.6, 2.4), (13.8, 1))]
+    # drive, hedge, lamps
+    m.box(-2, F + 19, 79, 9, 0, .06, ROAD, 0xffffff); m.box(-5, F + 26.4, 52, 3.4, 0, .16, PAVING, 0xffffff)
+    for a, b in ((-30, -13), (-7, 20)):
+        m.box((a + b) / 2, F + 24.4, b - a, 1.5, 0, .55, PLAIN, 0xe9e7df, top=(PLAIN, 0x3f6e2c)); m.box((a + b) / 2, F + 24.4, b - a - .4, 1.1, .55, 1.25, PLAIN, 0x4f8238)
+    for x in range(-26, 27, 13): m.box(x, F + 14.8, .22, .22, 0, 3.4, PLAIN, 0xdfe3e4); m.box(x, F + 14.8, .5, .5, 3.4, 3.7, PLAIN, 0xfff3d0, .8)
+    cars(m, 4, 30, F + 21.4, 8, 5)
+    # ---- west side, to Fun Mall Road
+    with m.at(-30.5, 0, 0, turn=-90):
+        panel(m, 51, 69.4, 0, 1.2, 6, 28.2, D, 1.4, 0, 0x22272b); panel(m, -67.4, 51, 0, .5, 8, 26, 0xc4b594, 1.8, 6, 0x9d9078, .05)
+        glazed(m, 16, 49, .55, 11.4, 14.1, 9, 0x6d7478, 0x6f9296); glazed(m, -62, 14, .55, 17.6, 20.3, 19, 0x6d7478, 0x6f9296)
+        glazed(m, 13.4, 66, .1, .3, 5.6, 13, 0x2a2d30, 0xbfd6e0); glazed(m, -66, -10, .1, .3, 5.6, 14, 0x2a2d30, 0xbfd6e0); m.box(0, .5, 134.8, 1.2, 5.7, 7.6, PLAIN, W_)
+        for x, t, col in ((22, 'MOMO POINT', 0xb3262a), (36, 'CHAI ADDA', 0x2f8a57), (57, 'BURGER CORNER', 0xd98a1f), (-22, 'KITAB GHAR', 0x1f6fa8), (-38, 'CHIKAN STORE', 0x7a3f98), (-54, 'KHEL KHILONE', 0xd9486a)): m.box(x, 1.2, 12, .3, 5.9, 7.4, PLAIN, col, .2); m.text(t, x, 1.36, 6.3, .78, 0xffffff, .06)
+        with m.at(60, 21.5, 1.25):      # round badge
+            for r, k, col in ((3.1, 0, 0xf4f4f0), (2.6, .06, 0x23272b), (2.1, .12, 0xf4f4f0)):
+                for i in range(24): m.face([(0, 0, k), (math.cos(TAU * i / 24) * r, math.sin(TAU * i / 24) * r, k), (math.cos(TAU * (i + 1) / 24) * r, math.sin(TAU * (i + 1) / 24) * r, k)], PLAIN, col, .1)
+            m.text('FUN', 0, .14, -.62, 1.25, 0xe0392b, .05)
+        m.text('FUN MALL', 30, .55, 21.8, 2.6, 0xe0392b, .45)
+        m.box(1, 5.5, 26, 9.5, 5.6, 6.4, PLAIN, W_, .2); m.text('SWAGAT HAI', 1, 10.3, 5.72, .6, 0xe0392b, .06)     # side door in its bulge
+    m.box(-35.8, -30, 10, 74, 0, .07, PAVING, 0xffffff); m.box(-35.8, 44, 10, 62, 0, .07, PAVING, 0xffffff)
+    for z in list(range(-60, -12, 9)) + list(range(20, 70, 9)): m.box(-38.6, z, 1.3, 1.3, 0, .6, PLAIN, 0xc9bda4); m.box(-38.6, z, 1.0, 1.0, .6, 1.5, PLAIN, 0x4f8238)
+    # ---- east side and back
+    with m.at(30.5, 0, 0, turn=90):
+        joints(m, -66, 66, .05, 1, 26, 1.8, 6.5); glazed(m, -60, 20, .1, 16.6, 19.2, 18, 0xb9c0c4, 0x7fa6a8); m.box(0, .5, 134, 1, 5.6, 6.6, PLAIN, W_)
+        for x in (-50, -20, 40): m.box(x, .2, 7, .3, 0, 4.6, PLAIN, 0x5a6268); joints(m, x - 3.4, x + 3.4, .37, .2, 4.6, .5, 0, 0x3f464b)
+    with m.at(0, 0, -67.3, turn=180):
+        joints(m, -30, 30, .05, 1, 26, 1.8, 6.5)
+        for x in (-20, 0, 20): m.box(x, .2, 7, .3, 0, 5, PLAIN, 0x5a6268)
+    for x, z, w, d, h in ((-14, 30, 14, 10, 3.4), (10, 12, 18, 9, 2.6), (-6, -30, 12, 20, 3), (16, -44, 9, 9, 4)): m.box(x, z, w, d, 26, 26 + h, PLAIN, 0xaeb3b4)
+    # ---- service road: from Fun Mall Road round the back, down the east side to the drive in front
+    m.box(-1.5, -90, 85, 7, 0, .05, ROAD, 0xffffff); m.box(37.4, -.5, 7, 172, 0, .055, ROAD, 0xffffff); m.box(32.2, 0, 3.3, 160, 0, .16, PAVING, 0xffffff); m.box(-1, -76.6, 63, 18, 0, .04, CONCRETE, 0xc9c6bd)
+    for z in range(-84, 84, 9): m.face([(37.32, .07, z + 3), (37.48, .07, z + 3), (37.48, .07, z), (37.32, .07, z)], PLAIN, 0xf2f2ea)
+    for x in range(-38, 32, 9): m.face([(x, .07, -89.92), (x + 3, .07, -89.92), (x + 3, .07, -90.08), (x, .07, -90.08)], PLAIN, 0xf2f2ea)
+    for z in range(-90, 90, 6): m.box(41.05, z, .3, 5.98, 0, .2, PLAIN, 0xf2c51d if (z // 6) % 2 else 0x22262a)
+    for z in range(-75, 80, 30): m.box(41.9, z, .16, .16, 0, 7, PLAIN, 0x59636a); m.box(41, z, 2, .2, 6.9, 7.05, PLAIN, 0x59636a); m.box(40.2, z, .8, .35, 6.75, 6.9, PLAIN, 0xfff3d0, .8)
+    with m.at(42.3, 0, 119.7, turn=-1.9): fob(m)
+    # ---- Lohia Path in front: a third lane on both inner sides and a planted divider with lamps
+    with m.at(14, 0, 122.95, turn=-1.7): divider(m, 100, 2.4, 2.75); m.solid([(-50, -1.2), (50, -1.2), (50, 1.2), (-50, 1.2)])
+    with m.at(-49.7, 0, 0, turn=90.3): divider(m, 168, 1.7, 0)
+    return m
+
+
+def divider(m, L, w, lane):
+    """Road divider along x: yellow and black kerb, grass, hedge, double lamps; lane = width of an extra lane on each side."""
+    for s in (-1, 1):
+        if lane:
+            z = s * (w / 2 + lane / 2); m.box(0, z, L, lane, 0, .165, ROAD, 0xffffff, sides=False)
+            for i in range(int(L / 8)): x = -L / 2 + 8 * i + 2; e = s * (w / 2 + lane - .1); m.face([(x, .18, e + .08), (x + 3, .18, e + .08), (x + 3, .18, e - .08), (x, .18, e - .08)], PLAIN, 0xf2f2ea)
+        for i in range(int(L / 4)): m.box(-L / 2 + 4 * i + 2, s * (w / 2 - .12), 4, .26, 0, .24, PLAIN, 0xf2c51d if i % 2 else 0x22262a)
+    m.box(0, 0, L, w - .3, .1, .2, PLAIN, 0x55803a, sides=False)
+    for i in range(int(L / 12)): m.box(-L / 2 + 12 * i + 6, 0, 8.5, min(1.1, w * .5), .2, 1.0, PLAIN, 0x47762f)
+    for i in range(int(L / 24)):
+        x = -L / 2 + 24 * i + 12; m.box(x, 0, .2, .2, .2, 8.4, PLAIN, 0x4d565c); m.box(x, 0, .14, 4.4, 8.3, 8.45, PLAIN, 0x4d565c)
+        for s in (-1, 1): m.box(x, s * 2.2, .34, .9, 8.15, 8.3, PLAIN, 0xfff3d0, .8)
+
+
+def fob(m, L=42.6, y=6.0):
+    """Foot over bridge along z: steel truss, curved roof, lit boards to both sides, stairs left and right at each end."""
+    ST, BL, W = 0x5f6d78, 0x2d6fa3, 3.6
+    m.box(0, 0, W, L + 3, y - .45, y, PLAIN, 0x8b9399, top=(PAVING, 0xd8d8d4)); m.face([(-W / 2, y - .45, -L / 2 - 1.5), (W / 2, y - .45, -L / 2 - 1.5), (W / 2, y - .45, L / 2 + 1.5), (-W / 2, y - .45, L / 2 + 1.5)], PLAIN, 0x6a7278)
+    n = 12
+    for s in (-1, 1):
+        x = s * W / 2
+        for q, h in ((y + .1, .3), (y + 1.2, .1), (y + 3.0, .25)): m.box(x, 0, .22, L - .4, q - h / 2, q + h / 2, PLAIN, BL, .3)
+        for i in range(n + 1):
+            z = -L / 2 + 1.6 + (L - 3.2) * i / n; m.box(x, z, .18, .18, y, y + 3, PLAIN, BL, .3, roof=False)
+            if i < n: e = z + (L - 3.2) / n; limb(m, (x, y + .2, z if i % 2 else e), (x, y + 2.9, e if i % 2 else z), .07, .07, BL, 4)
+        m.box(x + s * .3, -2, .3, 15, y + .5, y + 3.7, PLAIN, 0x14181c)       # lit board
+        with m.at(x + s * .46, 0, -2, turn=90 * s): m.face([(-7.2, y + .75, 0), (7.2, y + .75, 0), (7.2, y + 3.45, 0), (-7.2, y + 3.45, 0)], PLAIN, 0x0f3f7a, .7); m.text('लोहिया पथ', -3.9, .03, y + 1.65, .95, 0xffe08a, .05, font=HINDI); m.text('LOHIA PATH', 3.3, .03, y + 1.75, .68, 0xffffff, .05)
+    A = [(math.sin(t) * 2.5, y + 2.2 + math.cos(t) * 1.75) for t in [-1.05 + 2.1 * i / 8 for i in range(9)]]
+    for (a, b), (c, d) in zip(A, A[1:]):
+        f = [(a, b, L / 2), (c, d, L / 2), (c, d, -L / 2), (a, b, -L / 2)]; m.face(f, PLAIN, 0xcfd9e0, .4); m.face([(p, q - .05, r) for p, q, r in f[::-1]], PLAIN, 0x8fa0ab)
+    for z, xs in ((-L / 2, (-1.5, 1.5)), (L / 2, (-1.5, 1.5)), (4, (0,))):
+        for x in xs: m.box(x, z, .7, .7, 0, y - .45, PLAIN, ST, .2, solid=True)
+        m.box(0, z, W + .3, .8, y - 1.0, y - .45, PLAIN, ST, .2)
+    for z in (-L / 2, L / 2):
+        for s in (-1, 1):
+            k = 18; R = 17.5; x0 = W / 2
+            for i in range(k):
+                h = y * (1 - (i + .5) / k); m.box(s * (x0 + R * (i + .5) / k), z, R / k + .05, 2.4, h - .34, h, PLAIN, 0x9aa1a5, top=(CONCRETE, 0xe0e0dc))
+            for t in (-1.2, 1.2):
+                limb(m, (s * x0, y + 1.1, z + t), (s * (x0 + R), 1.1, z + t), .06, .06, BL, 5); limb(m, (s * x0, y - .3, z + t), (s * (x0 + R), -.1, z + t), .16, .16, ST, 4)
+                for j in range(1, 7): m.box(s * (x0 + R * j / 6), z + t, .09, .09, y * (1 - j / 6), y * (1 - j / 6) + 1.1, PLAIN, BL, roof=False)
+            m.box(s * (x0 + R * .5), z, .5, 1.6, 0, y * .5 - .3, PLAIN, ST); m.solid([(s * (x0 + 1), z - 1.3), (s * (x0 + R), z - 1.3), (s * (x0 + R), z + 1.3), (s * (x0 + 1), z + 1.3)])
+
+
+def funplaza():
+    """The long low shopping plaza across Fun Mall Road: arcade of shops below, offices with ribbon windows above."""
+    m = Model(); W, D, H = 77, 29, 13.5; C, R = 0xeadcc0, 0xa8553a
+    m.box(0, 0, W, D, 0, H, PLAIN, C, top=(CONCRETE, 0xc3c0b6), solid=True); m.box(0, D / 2 + 3.4, W, 6.6, 0, .15, PAVING, 0xffffff)
+    n = 11; w = W / n; N = ['MITHAI', 'CHASHMA', 'KITABEIN', 'TAILOR', 'DAWAI', 'CHAI', 'MOBILE', 'JOOTE', 'CHAAT', 'PRINT', 'BAKERY']; K = [0xb3262a, 0x1f6fa8, 0x2f8a57, 0x7a3f98, 0xd98a1f]
+    glazed(m, -W / 2 + .5, W / 2 - .5, D / 2 + .1, .2, 3.6, n * 2, 0x3a3f43, 0xbfd6e0)
     for i in range(n):
-        if i in (4,): continue
-        x = a + w * (i + .5); y0, y1 = (6, 18.6) if i % 2 else (6, 22.5)
-        m.box(x, zf + .4, w - .8, 2.6 if i % 2 else 3.6, y0, y1, PLAIN, C[i % 5], .15)
-        if i % 2 == 0: glazed(m, x - w / 2 + 2, x + w / 2 - 2, zf + 2.3, 8, 13, 3)
-    # tower in the middle
-    x = a + w * 4.5
-    m.box(x, zf - 2, w + 7, 14, 0, 33, PLAIN, 0x23262e, solid=True); glazed(m, x - w / 2 - 2.6, x + w / 2 + 2.6, zf + 5.1, .4, 12, 7, 0xf7b51d, floors=2)
-    m.box(x, zf + 5.2, w + 3, .6, 13, 22, PLAIN, 0x101216)
-    m.face([(x - w / 2 - .8, 13.6, zf + 5.6), (x + w / 2 + .8, 13.6, zf + 5.6), (x + w / 2 + .8, 21.4, zf + 5.6), (x - w / 2 - .8, 21.4, zf + 5.6)], GLASS, 0x9fd2ff, .3)
-    for s in (-1, 1):       # film strip edges
-        m.box(x + s * (w / 2 + 2.4), zf + 5.3, 1.9, .5, 12.4, 32, PLAIN, 0x0f0f12); [m.box(x + s * (w / 2 + 2.4), zf + 5.6, 1.0, .2, 13 + k * 1.75, 13.9 + k * 1.75, PLAIN, 0xf5f1e6) for k in range(11)]
-    m.text('FUN', x, zf + 5.1, 24, 6.4, 0xf7b51d, .9)
-    for y, r in ((35, 3.2),): 
-        with m.at(x, 33, zf - 2): m.lathe([(.5, 0), (.4, 2.4)], 8, PLAIN, 0x888888); [m.lathe([(0, 2.4), (r * .7, 2.9), (r, 5.2), (r * .7, 7.4), (0, 8)], 14, PLAIN, 0xf7b51d, .3)]
-    cars(m, a, x - 12, zf + 12, 16); cars(m, x + 12, b, zf + 12, 16, 4)
+        x = -W / 2 + w * (i + .5); m.box(x, D / 2 + .5, w - .8, .5, 3.7, 4.8, PLAIN, K[i % 5], .2); m.text(N[i], x, D / 2 + .76, 3.98, .58, 0xffffff, .05)
+    for i in range(n + 1): m.box(-W / 2 + w * i, D / 2 + .7, .7, 1.2, 0, H, PLAIN, R)
+    for y in (6, 10): glazed(m, -W / 2 + .5, W / 2 - .5, D / 2 + .1, y, y + 2.3, n * 2, 0xc9c4b6, 0x7c9aa6)
+    m.box(0, D / 2 + .7, W + 1.4, 1.6, H - .5, H + 1, PLAIN, R); m.box(0, D / 2, 26, 1.6, H + 1, H + 4, PLAIN, C); m.text('SHEHAR PLAZA', 0, D / 2 + .85, H + 1.7, 1.6, R, .2)
+    cars(m, -34, 34, D / 2 + 9, 22, 2); return m
+
+
+def paryatan():
+    """Paryatan Bhawan, the tourism office across Lohia Path: five floors, cream and red sandstone, a tall middle bay with a chhatri roof."""
+    m = Model(); W, D, H = 74, 30, 19; C, R = 0xf0e4c8, 0xb0573c
+    m.box(0, 0, W, D, 0, H, PLAIN, C, top=(CONCRETE, 0xc3c0b6), solid=True); m.box(0, D / 2 + 8, W, 16, 0, .1, PAVING, 0xffffff)
+    for t, w, d in ((0, W, D), (90, D, W), (180, W, D), (270, D, W)):
+        with m.at(turn=t):
+            n = round(w / 6.2); k = w / n
+            for f in range(5): glazed(m, -w / 2 + .4, w / 2 - .4, d / 2 + .08, 1.1 + f * 3.7, 3.2 + f * 3.7, n * 2, 0xd9cfb8, 0x7c9aa6)
+            for f in range(1, 6): m.box(0, d / 2 + .35, w + .6, .8, f * 3.7 - .25, f * 3.7 + .3, PLAIN, R)
+            for i in range(n + 1): m.box(-w / 2 + k * i, d / 2 + .3, .8, .7, 0, H, PLAIN, R if i in (0, n) else C, roof=False)
+    with m.at(0, 0, D / 2 + 1.6):
+        m.box(0, 0, 17, 4, 0, H + 3, STONE, R, solid=True); m.arcade(-7.6, 7.6, 2.05, 0, H + 1, 1, STONE, R, 'cusp', .62, .82, .8, back=(GLASS, 0xcfe4f7), rim=C)
+        m.text('पर्यटन भवन', 0, 2.55, H + .2, 1.5, 0xfff3cf, .15, font=HINDI); m.box(0, 5.5, 14, 7, 4.6, 5.2, PLAIN, C); m.text('PARYATAN BHAWAN', 0, 9.05, 4.66, .42, R, .06); [m.box(x, 8.4, .6, .6, 0, 4.6, STONE, R) for x in (-6, 6)]
+        for x in (-6.6, 0, 6.6): m.chhatri(x, 0, H + 3, 1.7 if x == 0 else 1.2, 8, C, 'round')
+    for x in (-30, -15, 15, 30): m.box(x, D / 2 + 13, 11, 2, 0, .5, PLAIN, 0xd8cdb6, top=(PLAIN, 0x4f8238))
     return m
 
 
@@ -252,5 +399,7 @@ HINDI = 'Kohinoor Devanagari'
 # where each stands: centre and heading (0 = front looks south, pi/2 = east)
 LALA = (6124.0, 7607.0, -2.121)
 GANJ = (1617.1, -243.3, -1.896)
-FUN = (4590.0, -572.0, -1.409)
+FUN = (4590.7, -571.9, .1618)          # front to Lohia Path
+PLAZA = (4505.8, -525.4, 1.7326)       # front to Fun Mall Road
+PARYATAN = (4638.0, -376.0, 3.3146)    # front to Lohia Path
 COURT = (7950.0, -2085.0, -math.pi / 2 - .06)

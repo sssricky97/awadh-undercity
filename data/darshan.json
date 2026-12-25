@@ -1,0 +1,566 @@
+{
+ "about": "The guided tour (Darshan). Parts in the order of the loop; a stop: at = the building, road = where one stops, t = the lines, r and h = how far and how tall the camera goes if the building should not decide it, shops = ids in poi.json (made-up names; a business can be put in there). Facts were checked against several sources; where they disagree the number is left out. Buildings the game knows give their own live position; at and road here are for the others.",
+ "parts": [
+  {
+   "n": "Husainabad",
+   "e": "🕌",
+   "s": [
+    {
+     "id": "rumi",
+     "n": "Rumi Darwaza",
+     "hi": "रूमी दरवाज़ा",
+     "at": [
+      -1768,
+      -2013
+     ],
+     "road": [
+      -1800,
+      -2037
+     ],
+     "t": [
+      "1784 mein bana. 18 metre ooncha.",
+      "Akaal ka samay tha. Yeh kaam isliye shuru hua ki logon ko rozgaar mile.",
+      "Kehte hain iska roop Istanbul ke ek purane darwaze se aaya."
+     ]
+    },
+    {
+     "id": "bara",
+     "n": "Bara Imambara",
+     "hi": "बड़ा इमामबाड़ा",
+     "at": [
+      -1714,
+      -1727
+     ],
+     "road": [
+      -1634.6,
+      -1971.4
+     ],
+     "t": [
+      "Beech ka hall 50 metre lamba hai. Chhat mein na khamba, na lohe ki beam.",
+      "Upar Bhool Bhulaiya hai: kareeb hazaar raaste, aur sab ek jaise.",
+      "Yeh bhi 1784 ke akaal mein logon ko kaam dene ke liye bana."
+     ]
+    },
+    {
+     "id": "clock",
+     "n": "Husainabad Ghanta Ghar",
+     "hi": "हुसैनाबाद घंटाघर",
+     "at": [
+      -2184,
+      -2323
+     ],
+     "road": [
+      -2201,
+      -2231
+     ],
+     "t": [
+      "1881 mein bana. 67 metre ooncha.",
+      "Ise Bharat ka sabse ooncha ghanta ghar maana jaata hai."
+     ]
+    },
+    {
+     "id": "gallery",
+     "n": "Picture Gallery",
+     "hi": "हुसैनाबाद पिक्चर गैलरी",
+     "at": [
+      -2255,
+      -2370
+     ],
+     "road": [
+      -2250,
+      -2283
+     ],
+     "t": [
+      "Nawab Muhammad Ali Shah ne 1838 ke aas-paas banwaya.",
+      "Baradari yaani baarah darwaze.",
+      "Andar Awadh ke Nawabon ki badi-badi tasveerein lagi hain."
+     ],
+     "r": 62,
+     "h": 20
+    },
+    {
+     "id": "satkhanda",
+     "n": "Satkhanda",
+     "hi": "सतखंडा",
+     "at": [
+      -2330,
+      -2363
+     ],
+     "road": [
+      -2345,
+      -2322
+     ],
+     "t": [
+      "Saat manzil ki banni thi, isliye naam pada Satkhanda.",
+      "Chauthi manzil bante-bante Nawab nahi rahe, aur kaam wahin ruk gaya."
+     ],
+     "r": 46,
+     "h": 20
+    },
+    {
+     "id": "chhota",
+     "n": "Chhota Imambara",
+     "hi": "छोटा इमामबाड़ा",
+     "at": [
+      -2574,
+      -2238
+     ],
+     "road": [
+      -2509,
+      -2379
+     ],
+     "t": [
+      "Nawab Muhammad Ali Shah ne 1838 ke aas-paas banwaya.",
+      "Andar itne jhaad-faanoos hain ki ise Roshni ka Mahal bhi kehte hain.",
+      "Parisar mein ek chhoti imarat Taj Mahal ki yaad dilati hai."
+     ]
+    },
+    {
+     "id": "jama",
+     "n": "Jama Masjid",
+     "hi": "जामा मस्जिद",
+     "at": [
+      -2871,
+      -2199.7
+     ],
+     "road": [
+      -2864.3,
+      -2266.8
+     ],
+     "t": [
+      "Lucknow mein Nawabon ke zamane ki sabse badi masjid.",
+      "Nawab Muhammad Ali Shah ne banwana shuru kiya."
+     ]
+    }
+   ]
+  },
+  {
+   "n": "Chowk aur Aminabad",
+   "e": "🍢",
+   "s": [
+    {
+     "id": "akbari",
+     "n": "Akbari Darwaza",
+     "hi": "अकबरी दरवाज़ा",
+     "at": [
+      -2254.7,
+      -1012.3
+     ],
+     "road": [
+      -2256.5,
+      -1008.8
+     ],
+     "t": [
+      "Mughal zamane ka darwaza, Chowk ka sabse purana nishaan.",
+      "Yahan se Gol Darwaza tak purana bazaar hai: chikankari, zardozi, ittar."
+     ]
+    },
+    {
+     "id": "chowk",
+     "n": "Chowk ka khaana",
+     "hi": "चौक का खाना",
+     "at": [
+      -2421,
+      -906
+     ],
+     "road": [
+      -2421,
+      -848
+     ],
+     "t": [
+      "Subah nihari-kulcha, din mein kebab, shaam ko mithai.",
+      "Sardiyon mein Gol Darwaze par malai makhan milta hai, jhaag jaisa halka."
+     ],
+     "r": 17,
+     "h": 7,
+     "shops": [
+      "shop-sawera-rasoi",
+      "shop-seekh-corner",
+      "shop-mithas-mishthan"
+     ]
+    },
+    {
+     "id": "kgmu",
+     "n": "KGMU",
+     "hi": "केजीएमयू",
+     "at": [
+      -1392,
+      -1452
+     ],
+     "road": [
+      -1365.5,
+      -1383.8
+     ],
+     "t": [
+      "1911 mein yahan doctory ki padhai shuru hui.",
+      "Naksha Sir Swinton Jacob ka: gumbad aur mehraab shehar ki purani imaraton se milte hain."
+     ]
+    },
+    {
+     "id": "aminabad",
+     "n": "Aminabad bazaar",
+     "hi": "अमीनाबाद बाज़ार",
+     "at": [
+      -359,
+      687
+     ],
+     "road": [
+      -352.2,
+      690.9
+     ],
+     "t": [
+      "Lucknow ke sabse purane bazaaron mein se ek.",
+      "Kapde, chikan aur khaane ki galiyan.",
+      "Galawati kebab itna mulayam hota hai ki muh mein ghul jaaye."
+     ],
+     "r": 17,
+     "h": 7,
+     "shops": [
+      "shop-galawati-ghar",
+      "shop-awadhi-handi",
+      "shop-barfila-kulfi-ghar"
+     ]
+    },
+    {
+     "id": "station",
+     "n": "Charbagh Station",
+     "hi": "चारबाग स्टेशन",
+     "at": [
+      -616,
+      2419
+     ],
+     "road": [
+      -560,
+      2290
+     ],
+     "t": [
+      "Neev 1914 mein padi.",
+      "Log kehte hain, upar se dekho to shatranj ki bisaat jaisa dikhta hai."
+     ]
+    }
+   ]
+  },
+  {
+   "n": "Hazratganj",
+   "e": "🏛️",
+   "s": [
+    {
+     "id": "vidhan",
+     "n": "Vidhan Sabha",
+     "hi": "विधान सभा",
+     "at": [
+      1423,
+      1050
+     ],
+     "road": [
+      1350,
+      960
+     ],
+     "t": [
+      "Neev 1922 mein padi, 1928 mein khula.",
+      "Naksha Sir Swinton Jacob aur Heera Singh ka.",
+      "Yahin Uttar Pradesh ki Vidhan Sabha baithti hai."
+     ]
+    },
+    {
+     "id": "gpo",
+     "n": "Hazratganj GPO",
+     "hi": "हज़रतगंज जीपीओ",
+     "at": [
+      1546,
+      938
+     ],
+     "road": [
+      1640,
+      930
+     ],
+     "t": [
+      "Angrezon ke zamane mein yeh Ring Theatre tha.",
+      "Kakori ka mukadma yahin chala. Aaj bageeche mein uski yaadgaar hai.",
+      "1930 ke aas-paas yahan dakghar aaya."
+     ]
+    },
+    {
+     "id": "ganj",
+     "n": "Hazratganj bazaar",
+     "hi": "हज़रतगंज बाज़ार",
+     "at": [
+      1165,
+      360
+     ],
+     "road": [
+      1165.9,
+      358.6
+     ],
+     "t": [
+      "Naam Nawab Amjad Ali Shah par pada, jinhe log Hazrat kehte the.",
+      "Shaam ko yahan tehelne ka apna naam hai: Ganjing.",
+      "Tokri chaat khao, phir coffee."
+     ],
+     "r": 19,
+     "h": 8,
+     "shops": [
+      "shop-tokri-chaat-bhandar",
+      "shop-chatkara-chaat-ghar",
+      "shop-purani-coffee-baithak"
+     ]
+    },
+    {
+     "id": "cathedral",
+     "n": "St Joseph Cathedral",
+     "hi": "सेंट जोसेफ़ कैथेड्रल",
+     "at": [
+      1262,
+      300
+     ],
+     "road": [
+      1230,
+      400
+     ],
+     "t": [
+      "Hazratganj ka mashhoor girja ghar.",
+      "Purane bazaar se bas do kadam door."
+     ]
+    },
+    {
+     "id": "sibtain",
+     "n": "Imambara Sibtainabad",
+     "hi": "सिब्तैनाबाद इमामबाड़ा",
+     "at": [
+      1088.2,
+      302.0
+     ],
+     "road": [
+      1105.5,
+      280.7
+     ],
+     "t": [
+      "Yahan Nawab Amjad Ali Shah ka maqbara hai.",
+      "1847 ke aas-paas bana. Bete Wajid Ali Shah ne poora karwaya."
+     ]
+    }
+   ]
+  },
+  {
+   "n": "Baag aur kothiyan",
+   "e": "🌳",
+   "s": [
+    {
+     "id": "martiniere",
+     "n": "La Martiniere",
+     "hi": "ला मार्टिनियर",
+     "at": [
+      2925,
+      1325
+     ],
+     "road": [
+      2826.0,
+      1479.2
+     ],
+     "t": [
+      "Yeh Claude Martin ka ghar tha. Naam tha Constantia.",
+      "Unki vasiyat se 1845 mein yahan school khula, jo aaj bhi chalta hai."
+     ]
+    },
+    {
+     "id": "dilkusha",
+     "n": "Dilkusha Kothi",
+     "hi": "दिलकुशा कोठी",
+     "at": [
+      3610,
+      2085
+     ],
+     "road": [
+      3775.9,
+      2287.4
+     ],
+     "t": [
+      "1800 ke aas-paas bani. Hiranon ke park mein Nawabon ka shikaar ghar.",
+      "Naksha England ki ek haveli jaisa.",
+      "1857 mein is par gole gire. Aaj khandahar aur bageecha hai."
+     ]
+    },
+    {
+     "id": "dino",
+     "n": "Dino Park",
+     "hi": "डायनासोर पार्क",
+     "at": [
+      6512,
+      1784
+     ],
+     "road": [
+      6567,
+      1773
+     ],
+     "t": [
+      "T-Rex, Brachiosaurus aur unke dost.",
+      "Yeh Lucknow ke sabse bade park ke andar hai: Janeshwar Mishra Park."
+     ]
+    },
+    {
+     "id": "hathi",
+     "n": "Hathi Park",
+     "hi": "हाथी पार्क",
+     "at": [
+      4408,
+      386
+     ],
+     "road": [
+      4502,
+      398
+     ],
+     "t": [
+      "Gomti Nagar mein patthar ke haathiyon ki lambi qataar.",
+      "Oonche khambe aur do gumbad."
+     ]
+    },
+    {
+     "id": "sikandarbagh",
+     "n": "Sikandar Bagh",
+     "hi": "सिकंदर बाग़",
+     "at": [
+      2236,
+      -338
+     ],
+     "road": [
+      2212.8,
+      -354.7
+     ],
+     "t": [
+      "Nawab Wajid Ali Shah ka bagh: natak, sangeet aur shayari.",
+      "1857 mein yahan badi ladaai hui.",
+      "Paas hi aaj paudhon ki khoj ka bada kendra hai."
+     ]
+    },
+    {
+     "id": "shahnajaf",
+     "n": "Shah Najaf Imambara",
+     "hi": "शाह नजफ़ इमामबाड़ा",
+     "at": [
+      1599,
+      -590
+     ],
+     "road": [
+      1599.0,
+      -512.0
+     ],
+     "t": [
+      "Nawab Ghazi-ud-din Haidar ne banwaya. Unka maqbara bhi yahin hai.",
+      "Iraq ke Najaf ki imarat jaisa banaya gaya.",
+      "1857 mein iski moti deewaron ne topon ke gole jhele."
+     ]
+    }
+   ]
+  },
+  {
+   "n": "Kaiserbagh aur Gomti",
+   "e": "🌊",
+   "s": [
+    {
+     "id": "baradari",
+     "n": "Safed Baradari",
+     "hi": "सफ़ेद बारादरी",
+     "at": [
+      244,
+      198
+     ],
+     "road": [
+      193.2,
+      172.0
+     ],
+     "t": [
+      "Kaiserbagh ke mahalon ka safed mandap.",
+      "Nawab Wajid Ali Shah ka yeh parisar Nawabon ka aakhri bada mahal tha.",
+      "Paas ka Lakhi Darwaza: kehte hain ek lakh rupaye mein bana."
+     ]
+    },
+    {
+     "id": "saadat",
+     "n": "Saadat Ali Khan ka Maqbara",
+     "hi": "सआदत अली ख़ाँ का मक़बरा",
+     "at": [
+      384,
+      -132
+     ],
+     "road": [
+      412.3,
+      -71.0
+     ],
+     "t": [
+      "Bete Ghazi-ud-din Haidar ne pita ke liye banwaya.",
+      "Saath mein begum Khursheed Zadi ka maqbara hai. Dono ko judwaa maqbare kehte hain."
+     ]
+    },
+    {
+     "id": "chhatar",
+     "n": "Chhatar Manzil",
+     "hi": "छतर मंज़िल",
+     "at": [
+      238,
+      -629
+     ],
+     "road": [
+      186,
+      -567
+     ],
+     "t": [
+      "Gomti kinare Nawabon ka mahal. Gumbad par chhatri.",
+      "Kehte hain naam Nawab ki maa Chhatar Kunwar par pada."
+     ]
+    },
+    {
+     "id": "hmandir",
+     "n": "Hanuman Setu Mandir",
+     "hi": "हनुमान सेतु मंदिर",
+     "at": [
+      762.5,
+      -829.4
+     ],
+     "road": [
+      739.6,
+      -842.3
+     ],
+     "t": [
+      "Gomti ke kinare Bajrangbali ka mashhoor mandir.",
+      "Paas ka pul bhi Hanuman Setu kehlata hai."
+     ]
+    },
+    {
+     "id": "lu",
+     "n": "Lucknow University",
+     "hi": "लखनऊ विश्वविद्यालय",
+     "at": [
+      744,
+      -1172
+     ],
+     "road": [
+      859,
+      -1130
+     ],
+     "t": [
+      "1920 mein bani.",
+      "Yeh zameen pehle Badshah Bagh thi, Nasir-ud-din Haidar ka bageecha."
+     ]
+    },
+    {
+     "id": "residency",
+     "n": "Residency",
+     "hi": "रेज़ीडेंसी",
+     "at": [
+      -390,
+      -880
+     ],
+     "road": [
+      -240,
+      -820
+     ],
+     "t": [
+      "1780 se 1800 ke beech bani, Angrez Resident ke liye.",
+      "1857 mein yahan mahino gherabandi rahi.",
+      "Deewaron par golon ke nishaan aaj bhi hain. Andar chhota museum hai."
+     ]
+    }
+   ]
+  }
+ ]
+}

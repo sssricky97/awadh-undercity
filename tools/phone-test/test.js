@@ -5,14 +5,14 @@
 const puppeteer = require('puppeteer-core'), fs = require('fs');
 const URL_ = process.argv[2] || 'http://localhost:8000/';
 const MAX_TRIS = 800, MAX_DRAWS = 260, MAX_STALL = 200;    // thousand triangles, draws, ms on a CPU slowed 6x
-const SPOTS = [['Rumi chowk', -1893, -2091, 1.0], ['Imambara gate', -1634, -1971, 3.6], ['Burlington', 760, 1370, -1.2], ['AP Sen Road', 200, 2160, -2.3], ['Charbagh metro', -300, 2262, -1.5], ['Charbagh station', -609, 2320, 0], ['Hazratganj', 1427, 554, -2.21], ['Vidhan Sabha', 1309, 997, 2.32], ['Hazratganj chowk', 1583, 672, -2.19], ['Shaheed Path mall', 8150, 4840, .8]];
+const SPOTS = [['St Joseph Cathedral', 1228.5, 355.8, 2.6], ['Rumi chowk', -1893, -2091, 1.0], ['Imambara gate', -1634, -1971, 3.6], ['Burlington', 760, 1370, -1.2], ['AP Sen Road', 200, 2160, -2.3], ['Charbagh metro', -300, 2262, -1.5], ['Charbagh station', -609, 2320, 0], ['Hazratganj', 1427, 554, -2.21], ['Vidhan Sabha', 1309, 997, 2.32], ['Hazratganj chowk', 1583, 672, -2.19], ['Shaheed Path mall', 8150, 4840, .8], ['Alambagh metro', -2248, 3812, 2.4], ['Hanuman Setu', 720, -550, 3.35], ['Fun Mall', 4660, -462, 5.2], ['Gomti Nagar lane', 5900, 600, 0], ['Alambagh gali', -2600, 4400, 0], ['Rajajipuram lane', -4300, 1200, 0], ['Indira Nagar lane', 4900, -3300, 0], ['Polytechnic flyovers', 6590, -2190, 1.5], ['Shaheed Path flyover', 7790, 640, 0]];
 const CHROME = process.env.CHROME || ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/opt/pw-browsers/chromium', 'C:/Program Files/Google/Chrome/Application/chrome.exe'].find(f => fs.existsSync(f));
 const wait = ms => new Promise(r => setTimeout(r, ms));
 (async () => {
   const b = await puppeteer.launch({ executablePath: CHROME, headless: 'new', args: ['--no-sandbox'] }), p = await b.newPage(), errs = [];
   p.on('pageerror', e => errs.push(e.message));
   await p.setViewport({ width: 800, height: 360, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
-  await p.goto(URL_); await p.waitForFunction('window.LR && LR.ready === true', { timeout: 120000, polling: 500 });
+  await p.goto(URL_); await p.waitForFunction('window.LR && LR.ready === true && (!window.LDC || LDC.ms)', { timeout: 120000, polling: 500 });      // ready, and the loading card is gone
   await p.evaluate(() => LR.setTod('din')); await p.evaluate(() => LR.begin('free'));
   const cdp = await p.target().createCDPSession(); let bad = 0;
   for (const [name, x, z, h] of SPOTS) {

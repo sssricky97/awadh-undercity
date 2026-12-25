@@ -251,3 +251,9 @@ Draw with LR.show() (film look = CIN, switch in Feel panel, turns itself off on 
 ## 22 Dec 2026 (develop) — landmark ground, Ghanta Ghar
 - Landmarks become ground and walls for the bike (lmMap/lmGround/lmWall in chh.py): steps and plinths up to 1.65 m can be ridden up, taller walls stop the bike.
 - Ghanta Ghar rebuilt (bl/clock2.py): tower from photos (balcony, lattice band, scalloped dials, belfry, gallery, copper domes), paved square, brick-edged grass terraces, palms, lamps, Husainabad Talab, Picture Gallery, Satkhanda; park trees cleared there (FCLR).
+
+## Map transform (game x/z ↔ lat/lon)
+- 1 game unit = 1 metre. x = east, z = south. Game (0, 0) = 26.85301 N, 80.92999 E (near Kaiserbagh); best fit over nine landmarks: scale 1.002, rotation −0.2°.
+- x = (lon − 80.92999) × 111320 × cos(26.855°); z = −(lat − 26.85301) × 110574.
+- Tiles 200 m. Core (Ricky's hand-made tiles): x0 −2640, z0 −2500, 26 × 25 tiles. Full box: x −9040..12760, z −11100..12100 (109 × 116 tiles).
+- One place for it in code: `src/map/proj.py` (`to_game`, `to_ll`).

@@ -2,3 +2,4 @@
 node_modules/
 src/map/cache/
 __pycache__/
+.wrangler/

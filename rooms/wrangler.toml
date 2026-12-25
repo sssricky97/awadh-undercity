@@ -1,0 +1,32 @@
+# npx wrangler dev      : run the rooms on this computer (http://localhost:8787)
+# npx wrangler deploy   : put them on your own Cloudflare account (free plan is enough)
+name = "awadh-rooms"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[[durable_objects.bindings]]
+name = "ROOM"
+class_name = "Room"
+[[durable_objects.bindings]]
+name = "HALL"
+class_name = "Hall"
+[[durable_objects.bindings]]
+name = "LOBBY"
+class_name = "Lobby"
+
+[[durable_objects.bindings]]
+name = "PLAYER"
+class_name = "Player"
+[[durable_objects.bindings]]
+name = "BOARD"
+class_name = "Board"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Room"]
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["Hall", "Lobby"]
+[[migrations]]
+tag = "v3"
+new_sqlite_classes = ["Player", "Board"]

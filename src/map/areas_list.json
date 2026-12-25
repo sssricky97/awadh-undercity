@@ -260,6 +260,17 @@
    "osm": "Matiyari"
   },
   {
+   "id": "dilkusha",
+   "n": "Dilkusha",
+   "hi": "दिलकुशा",
+   "at": [
+    3300,
+    1750
+   ],
+   "r": 1500,
+   "note": "South bank between the Gomti and the Cantonment: La Martiniere, Dilkusha Kothi. No OSM place point, centre set between the two"
+  },
+  {
    "id": "cantonment",
    "n": "Cantonment (Sadar)",
    "hi": "छावनी (सदर)",
