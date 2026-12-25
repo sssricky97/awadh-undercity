@@ -171,7 +171,8 @@ def dressing(m):
 
 
 SHOPS = [('topi', 'सांता टोपी भंडार', [RED, 0xfaf6ee]), ('sitare', 'सितारा घर', [0x24539a, 0xfaf6ee]), ('cake', 'नवाबी केक', [0xd8567a, 0xfaf0e4]), ('mombatti', 'कैंडल घर', [0xe07a1f, 0xfaf0dc]), ('tohfe', 'तोहफ़ा गली', [0x7a2f8a, 0xf6e6c4]),
-         ('ped', 'क्रिसमस पेड़', [GRN, 0xfaf6ee]), ('mombatti', 'मोमबत्ती वाले', [0xc23a2a, 0xf4cf6a]), ('khilona', 'खिलौना मेला', [0x1f8aa8, 0xffe9a8])]
+         ('ped', 'क्रिसमस पेड़', [GRN, 0xfaf6ee]), ('mombatti', 'मोमबत्ती वाले', [0xc23a2a, 0xf4cf6a]), ('khilona', 'खिलौना मेला', [0x1f8aa8, 0xffe9a8]),
+         ('sitare', 'रोशनी महल', [0xc8232a, 0xffe9a8]), ('cake', 'गरम केक', [0x2f7a5a, 0xfaf0e4]), ('topi', 'ऊनी टोपी', [0x24539a, 0xf6e6c4])]
 
 
 def shop(m, x, z, turn, kind, name, cs):
@@ -324,8 +325,9 @@ def crib(m, X, Z, turn):
 
 
 BIKES = []; BAYS = []
-BW, BD, BN = 6.3, 8.0, 6               # one roof of the stand: width, depth, bikes in a row
-STAND = [(12.9, 56.6), (19.5, 56.6), (26.1, 56.6), (12.9, 65.4), (19.5, 65.4), (26.1, 65.4), (12.9, 74.6), (19.5, 74.6)]
+BW, BD, BN = 6.3, 4.3, 7               # one roof of the stand: width, depth, bikes in a row
+SLOPE = .165; TURN = -math.atan(SLOPE); KERB = lambda x: 81.2 + SLOPE * x      # the kerb of the road in front of the church
+STAND = [(x, round(KERB(x) + .5 + BD / 2, 2)) for x in (13.4, 20.0, 26.6, -13.4, -20.0, -26.6, -33.2)]      # on the road along the kerb, both sides of the gate, never in the yard
 
 
 def pipe(m, a, b, r, c, n=8):                       # round steel tube
@@ -338,7 +340,7 @@ def bay():
     """one roof of the bike stand, on its own feet: the giants throw it away as one piece (christmas/Church/stand.js)"""
     m = Model(); W, D = BW, BD; BL, YE = 0x2f6fa8, 0xe0c83c; H = lambda z: 3.35 + .5 * (z + D / 2) / D
     for x in (-W / 2 + .15, W / 2 - .15):
-        for z in (-D / 2 + .3, 0, D / 2 - .3): pipe(m, (x, 0, z), (x, H(z), z), .075, BL); cyl(m, x, 0, z, .17, .1, 0x6d7278, 8, .4); pipe(m, (x, H(z) - .65, z), (x * .72, H(z) - .02, z), .035, BL, 6)
+        for z in (-D / 2 + .3, D / 2 - .3): pipe(m, (x, 0, z), (x, H(z), z), .075, BL); cyl(m, x, 0, z, .17, .1, 0x6d7278, 8, .4); pipe(m, (x, H(z) - .65, z), (x * .72, H(z) - .02, z), .035, BL, 6)
         pipe(m, (x, H(-D / 2 - .3) - .02, -D / 2 - .3), (x, H(D / 2 + .3) - .02, D / 2 + .3), .07, BL)
     for z in (-D / 2 + .3, -D / 4, 0, D / 4, D / 2 - .3): pipe(m, (-W / 2, H(z) + .06, z), (W / 2, H(z) + .06, z), .045, BL, 6)
     k, z0, z1 = 32, -D / 2 - .45, D / 2 + .45       # corrugated tin with real thickness, snow on it
@@ -348,7 +350,7 @@ def bay():
         m.face(q, PLAIN, shade(0xaab4ba, .9 + .14 * (i % 2)), .3); m.face([(p[0], p[1] - .04, p[2]) for p in q[::-1]], PLAIN, 0x77848c, .5)
         for z, f in ((z1, 1), (z0, -1)): e = [(a, H(z) + ya - .04, z), (b, H(z) + yb - .04, z), (b, H(z) + yb, z), (a, H(z) + ya, z)]; m.face(e[::f], PLAIN, 0x8a969d, .4)
     for z in (-D / 4, D / 4): y = H(z) - .1; m.box(0, z, 1.5, .14, y - .06, y + .05, PLAIN, 0xd8dde0); pipe(m, (-.7, y - .09, z), (.7, y - .09, z), .045, 0xf6fbff, 8); m.box(0, z, 1.36, .09, y - .14, y - .07, PLAIN, 0xf6fbff, lit)
-    for z in (-D / 4 - 1.3, D / 4 - 1.3):           # wheel stops
+    for z in (-D / 2 + .55,):                       # wheel stop, on the side of the kerb
         pipe(m, (-W / 2 + .3, .42, z), (W / 2 - .3, .42, z), .05, YE)
         for i in range(BN + 1): x = -W / 2 + .35 + (W - .7) * i / BN; pipe(m, (x, 0, z), (x, .42, z), .035, YE, 6)
     return m
@@ -381,12 +383,12 @@ def ticket():
 def bikestand():
     """outside the gate, along the road: where the roofs and the bikes stand; the bikes are the game's own models"""
     for X, Z in STAND:
-        BAYS.append((X, Z)); block(X, Z, BW + .2, BD + .9, 4.0, lo=3.2)
-        for k, z in enumerate((-BD / 4, BD / 4)):
-            for i in range(BN):
-                if R.random() > .05: BIKES.append((round(X - BW / 2 + .65 + i * (BW - 1.3) / (BN - 1) + R.uniform(-.05, .05), 2), round(Z + z + R.uniform(-.1, .1), 2), round(math.pi * k + R.uniform(-.08, .08), 3), R.randrange(4), R.randrange(8)))
-    for i in range(16):                             # more in the open, in a row at the side
-        if R.random() > .1: BIKES.append((round(32.4 + R.uniform(-.1, .1), 2), round(53.4 + i * .95 + R.uniform(-.06, .06), 2), round(-math.pi / 2 + R.uniform(-.1, .1), 3), R.randrange(4), R.randrange(8)))
+        BAYS.append((X, Z)); block(X, Z, BW + .2, BD + .9, 4.0, lo=3.2, turn=math.degrees(TURN)); c, s = math.cos(TURN), math.sin(TURN)
+        for i in range(BN):
+            u, v = -BW / 2 + .6 + i * (BW - 1.2) / (BN - 1) + R.uniform(-.04, .04), -.25 + R.uniform(-.1, .1)
+            if R.random() > .05: BIKES.append((round(X + u * c + v * s, 2), round(Z - u * s + v * c, 2), round(math.pi + TURN + R.uniform(-.08, .08), 3), R.randrange(4), R.randrange(8)))
+    for k in range(9):                              # a few more in the open, after the last roof on the left
+        x = -37.6 - k * .85; BIKES.append((round(x, 2), round(KERB(x) + 2.2 + R.uniform(-.08, .08), 2), round(math.pi + TURN + R.uniform(-.1, .1), 3), R.randrange(4), R.randrange(8)))
     R.shuffle(BIKES)                                # phones show the first part of the list: spread over the whole place
 
 
@@ -416,12 +418,12 @@ def yard():
     m = Model(); S = 4.0
     for i in range(-10, 11):                        # red paving with pale lines
         for j in range(3, 20):
-            x, z = i * S, j * S + 2; edge = 41 if z < 50 else 41 - (z - 50) * .42
+            x, z = i * S, j * S + 2; edge = 41 if z < 50 or x < 0 else 21
             if abs(x) > edge or z > 78 + x * .19 + 1 or (abs(x) < 8.5 and z < 32): continue
             m.face([(x - 1.9, .035, z + 1.9), (x + 1.9, .035, z + 1.9), (x + 1.9, .035, z - 1.9), (x - 1.9, .035, z - 1.9)], PAVING, var(0xd2a088, .05))
             m.face([(x - 2, .03, z + 2), (x + 2, .03, z + 2), (x + 2, .03, z - 2), (x - 2, .03, z - 2)], PLAIN, 0xc9bfae)
     gate(m); parish(m); grotto(m, -29, 12); crib(m, 28, 17, -38); bikestand()
-    for k, s in enumerate(SHOPS): shop(m, *((-34.5, 24.5 + k * 7.6, 90) if k < 5 else (35.5, 31 + (k - 5) * 7.0, -90)), *s)
+    for k, s in enumerate(SHOPS): shop(m, *((-34.5, 24.5 + k * 7.6, 90) if k < 5 else (35.5, 31 + (k - 5) * 7.0, -90) if k < 8 else (19.4, 56.5 + (k - 8) * 7.0, -90)), *s)
     for x, z, h in ((-13, 21, 7.5), (13, 21, 7.5), (-9, 72, 5), (5.9, 71, 5)):      # light trees: dark cones, the bulbs come from church.js
         with m.at(x, .04, z):
             for k in range(5): r0, y0 = h * .21 * (1 - k / 5.2), h * k / 5.6; m.lathe([(r0, y0 + .3), (r0 * .45, y0 + h * .3)], 14, PLAIN, shade(0x14552c, 1 + .1 * k)); m.lathe([(0, y0 + .5), (r0, y0 + .3)], 14, PLAIN, 0x0c3a1e)
@@ -429,8 +431,8 @@ def yard():
         block(x, z, 2, 2, h)
     for k, (x, z, t) in enumerate(((-21, 21.5, 25), (-18.5, 28, 40), (-17.5, 36, 90), (-17.5, 43, 90), (-17.5, 50, 90))): candles(m, x, z, t, k)
     # the grille all round the yard; the old park wall closes the road side, the grille stands on its inner edge
-    for a, b in (((-40.4, 2), (-20.2, 2)), ((20.2, 2), (41, 2)), ((41, 2), (41, 51)), ((41, 51), (8.2, 51)), ((8.2, 51), (7.4, 80.2)), ((-7.3, 78.0), (-45, 71)), ((-45, 71), (-45, 62.2))): fence(m, a, b)
-    for z in (53, 61.6, 70.2): pipe(m, (8.1, 2.1, z), (8.1, 5.2, z), .06, 0x2a2f36); ball(m, 8.1, 5.3, z, .14, 0xffe9b0, lit, 8, 5)    # poles for the coloured wires
+    for a, b in (((-40.4, 2), (-20.2, 2)), ((20.2, 2), (41, 2)), ((41, 2), (41, 51)), ((41, 51), (22, 51)), ((22, 51), (22, 80.6)), ((22, 80.6), (7.4, 80.2)), ((-7.3, 78.0), (-45, 71)), ((-45, 71), (-45, 62.2))): fence(m, a, b)
+    for z in (53, 61.6, 70.2): pipe(m, (21.9, 2.1, z), (21.9, 5.2, z), .06, 0x2a2f36); ball(m, 21.9, 5.3, z, .14, 0xffe9b0, lit, 8, 5)    # poles for the coloured wires
     dressing(m)
     star(m, -10.3, 1.75, 35, 1.7, 0xf2f8ff, lit, 5, .3); m.box(-10.3, 35, 2.4, .8, 0, .3, PLAIN, 0x3a3d42)
     here = os.path.join(HERE, '..', '..'); n = m.save(here + '/data/lm_xyard.json', 1262, 300, math.atan2(-.515, .857)); print('yard', m.tris(), n, len(BIKES), 'bikes')

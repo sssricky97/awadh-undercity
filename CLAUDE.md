@@ -25,6 +25,7 @@ It must pass: under 800k triangles and 260 draws at every spot, no stall over 20
 1. Make `data/lm_<name>.json` as before (Blender export or `src/landmarks/`, which builds arches, domes, minarets, glass fronts from code with very few triangles).
 2. Pack it: `cd tools/lm-pack && npm install && node pack.mjs`. This writes `lm_<name>.mbin`: about half the download, plus the middle and far versions. **After every change to a `lm_*.json`, pack again and commit both files**, or phones keep loading the old model.
 3. The game does the rest: far versions by distance, big models drawn in 55 m blocks so what's behind you costs nothing, one landmark loading at a time.
+4. **Holy places: no bike goes in, in any mode.** Every place in `data/places3d.json` whose name has mandir, masjid, imambara, dargah, gurudwara, church, cathedral, maqbara, karbala ... gets this by itself (`holyAdd` in `src/game.js`): the bike stops at the edge, P parks it, and one walks in. Look at it once: if the gate is on the wrong side, add `"holy":{"g":[x,z],"o":[outward x,z],"b":[metres out, metres to the side]}` (and `"v":[x,z,...]` for another outline). A holy place whose name does not say so gets `"holy":{}`. Places that are not in that file go into the `HOLY` list. No road, race gate or delivery stop inside.
 4. Flat things (lettering, tiles, patterns) belong in a texture, not in triangles. Skip faces nobody can see: undersides, backs against walls, insides.
 
 ## Things that made phones stutter, and what to do instead

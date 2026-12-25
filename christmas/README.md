@@ -40,7 +40,7 @@ A player needs `pos, y, r, alive, touched(point, r), damage(n, dir, strike, from
 - `Characters/Colossus/*.glb` come from `src/assets/christmas/colossus.py` (options in its header), his voice from `sound.py`.
 - Merry Santa: `merry()` in `Game/xmas.js`, `X.joy` 1 = merry, 0 = dark. The opening film turns it off when the Krampus attack; it comes back when you win.
 - Geerate, the smoke demon with eight arms, was the last boss before: commit 8407bd2.
-- `Church/stand.js`: the bike stand outside the gate, piece by piece.
+- `Church/stand.js`: the bike stand on the road along the church fence (never in the yard), piece by piece.
 
 ## Roofs, duel and rescue
 - `XM.roost` (xmas.js) puts Krampus on flat roofs in sight at the start of every round: lying (`lie`, `lieback`) or standing (`gape`, `perch`). `XM.peek` is the short film of them in rounds 1 and 2.

@@ -1,8 +1,8 @@
-/* The motorbike stand outside the gate. Every roof, every bike, the board and the ticket table is a piece of its own: what a Krampus
+/* The motorbike stand on the road in front of the church: along the kerb on both sides of the gate, nothing of it in the yard. Every roof, every bike, the board and the ticket table is a piece of its own: what a Krampus
    steps on, lands on or strikes flies off, falls and stays lying in the snow until the next game. Metres as in church.js. */
 import { BAYS, BIKES } from './places.js';
 
-const HW = 3.35, HD = 4.45, AX0 = 6, AX1 = 38, AZ0 = 48, AZ1 = 88;
+const HW = 3.35, HD = 2.65, TURN = -Math.atan(.165) /* the way of the kerb */, AX0 = -46, AX1 = 41, AZ0 = 72, AZ1 = 94;
 
 export function makeStand(A, C, geo, low) {
   const { T, scene, coarse, rnd, rr, clamp } = A, FH = C.FH, G = [], nB = low ? 40 : coarse ? 56 : 999, list = BIKES.filter((b, i) => i < nB);
@@ -13,8 +13,8 @@ export function makeStand(A, C, geo, low) {
   const put = o => { v.set(0, -o.pv, 0).applyQuaternion(o.q).add(o.p); M.compose(v, o.q, S1); o.m.setMatrixAt(o.i, M); o.m.instanceMatrix.needsUpdate = true; };
   function home(o) { o.s = 0; o.p.set(o.x0, o.y0 + o.pv, o.z0); o.q.setFromEuler(e.set(0, o.yaw, o.lean)); put(o); }
   const inst = (g, n) => { const m = new T.InstancedMesh(g, A.MATL, n); m.castShadow = !coarse; m.receiveShadow = true; m.frustumCulled = false; m.visible = false; scene.add(m); G.push(m); return m; };
-  const mb = inst(geo.bay, BAYS.length); BAYS.forEach((b, i) => piece(0, mb, i, b[0], b[1], 0, 0, 2, HW, HD));
-  piece(2, inst(geo.sign, 1), 0, 16.4, 82.0, -.19, 0, 3, 4.8, .5); piece(3, inst(geo.tick, 1), 0, 23.4, 72.2, 0, 0, .6, .9, .6);
+  const mb = inst(geo.bay, BAYS.length); BAYS.forEach((b, i) => piece(0, mb, i, b[0], b[1], TURN, 0, 2, HW, HD));
+  piece(2, inst(geo.sign, 1), 0, 35.2, 87.9, TURN, 0, 3, 4.8, .5); piece(3, inst(geo.tick, 1), 0, 31.6, 88.6, TURN, 0, .6, .9, .6);
   let on = false, bikes = 0, act = 0, snd = 0;
   function park() { if (bikes || !A.PO.moto2_B) return; bikes = 1; BK.forEach((k, j) => { const Q = list.filter(b => b[3] === j); if (!Q.length) return; const m = A.pool(A.PO[k + '_B'].geometry, Q.length, !coarse, A.MATIP); m.count = Q.length; m.visible = on; m.frustumCulled = false; G.push(m); Q.forEach((b, i) => { piece(1, m, i, b[0], b[1], b[2], .11, .5, .4, .9); m.setColorAt(i, col.set(PAINT[b[4]]).multiplyScalar(A.tod() === 'raat' ? 4.5 : 1)); }); m.instanceColor.needsUpdate = true; }); }
 
@@ -42,7 +42,7 @@ export function makeStand(A, C, geo, low) {
     if (!on) return; if (snd > 0) snd -= dt; if (!A.TN.xm) return;
     for (const g of A.TN.L) if (g.kx && !g.off && !g.kx.host && g.kx.state !== 'menu') giant(g, g.kx.s, .8 + g.kx.s * .24);
     if (!act) return; act = 0;
-    for (const o of L) { if (o.s !== 1) continue; act = 1; o.t += dt; o.v.y -= 24 * dt; if (o.k === 0) { /* roofs stay on this side of the grille: nothing lands on the way through the gate */ const u = LX(o.p.x, o.p.z), n = o.v.x * FC - o.v.z * FS; if (u < 12.6 && n < 0) { o.v.x -= n * FC; o.v.z += n * FS; } } o.p.addScaledVector(o.v, dt); if (o.w > .01 && !o.g) { q.setFromAxisAngle(o.a, o.w * dt); o.q.premultiply(q); }
+    for (const o of L) { if (o.s !== 1) continue; act = 1; o.t += dt; o.v.y -= 24 * dt; if (o.k === 0) { /* nothing lands on the way through the gate */ const u = LX(o.p.x, o.p.z), n = o.v.x * FC - o.v.z * FS; if (Math.abs(u) < 12.8 && n * u < 0) { o.v.x -= n * FC; o.v.z += n * FS; } } o.p.addScaledVector(o.v, dt); if (o.w > .01 && !o.g) { q.setFromAxisAngle(o.a, o.w * dt); o.q.premultiply(q); }
       if (o.p.y <= o.ey + (o.g ? 0 : .5) && o.v.y < 0) { if (!o.g) { o.g = 1; if (o.k !== 1 && snd <= 0) { snd = .2; const k = clamp(1.2 - Math.hypot(o.p.x - A.cam.position.x, o.p.z - A.cam.position.z) / 120, 0, 1); if (k) A.devSnd('crash', .7 * k, .7, 1800, 0); } A.puff(o.p.x, .4, o.p.z, 0, 1, 0, .8, o.k === 1 ? 1 : 3, o.k === 1 ? 2 : 5, 1.2, .5); } o.p.y = Math.max(o.p.y, o.ey); o.v.y = o.v.y < -5 ? -o.v.y * .22 : 0; }
       if (o.g) { o.v.x *= Math.exp(-3.4 * dt); o.v.z *= Math.exp(-3.4 * dt); o.q.slerp(o.end, 1 - Math.exp(-9 * dt)); o.p.y += (o.ey - o.p.y) * Math.min(1, dt * 6) * (o.v.y ? 0 : 1); o.r = (o.r || 0) + dt; if (o.r > 1.3) { o.s = 2; o.g = 0; o.r = 0; o.p.y = o.ey; o.q.copy(o.end); } }
       put(o); }
