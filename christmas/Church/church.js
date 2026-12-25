@@ -1,4 +1,4 @@
-/* Christmas at St Joseph's Cathedral: the yard with gate, stalls, crib, grotto and bike stand, thousands of small lamps,
+/* Christmas at Noor Cathedral: the yard with gate, stalls, crib, grotto and bike stand, thousands of small lamps,
    the hall inside for the film, and the people. Local metres: x right, z from the church towards the road. */
 import { BOX, BAYS, CANDLES, HALL } from './places.js';
 import { makeStand } from './stand.js';
@@ -14,7 +14,7 @@ export async function make(A) {
   const { T, scene, cam, ren, P, TN, U, coarse, rnd, rr, clamp, lerp, damp, wrap } = A, low = coarse && A.gfx() === 'low', url = p => new URL(p, import.meta.url).href;
   const [yd, hj, by, sg, tk] = await Promise.all([A.lmLoad('xyard'), A.getJ('data/xhall.json'), A.lmLoad('xbay'), A.lmLoad('xsign'), A.lmLoad('xtick')]);
   const G = new T.Group(); G.position.set(OX, 0, OZ); G.rotation.y = FH; G.visible = false; scene.add(G); G.updateMatrixWorld();
-  const yard = new T.Mesh(yd.g, A.MATL), lods = [yd.g, ...(yd.lo || [])]; yard.castShadow = !coarse; yard.receiveShadow = true; G.add(yard);
+  const yard = new T.Mesh(yd.g, A.MATL), lods = [yd.g, ...(yd.lo || [])]; yard.castShadow = !coarse; yard.receiveShadow = true; yard.renderOrder = -1; /* first, so the street under it is not painted for nothing */ G.add(yard);
 
   /* ---- the hall: light is already in its colours, a little life comes from the candles */
   const b64 = (s, C) => { const u = Uint8Array.from(atob(s), c => c.charCodeAt(0)); return new C(u.buffer); };

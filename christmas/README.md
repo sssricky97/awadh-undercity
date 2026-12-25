@@ -46,3 +46,6 @@ A player needs `pos, y, r, alive, touched(point, r), damage(n, dir, strike, from
 - `XM.roost` (xmas.js) puts Krampus on flat roofs in sight at the start of every round: lying (`lie`, `lieback`) or standing (`gape`, `perch`). `XM.peek` is the short film of them in rounds 1 and 2.
 - The Colossus fights Santa (`duel`), takes hold of him (`seize`) and carries him up (`carry`) at the start of the last round and again below a third of his health. `GE.cr` is how far he has got (1 = Santa is lost), `GE.gp` what must still be cut before he lets go. While he carries him, `g.pri` makes the sword and the wire choose him first.
 - `flame`: spikes of fire from the ring that follow the hero; a blade in time puts them out.
+
+## With friends (`Game/net.js`)
+A friend room plays what its host has chosen (race, Danav raat or this stage). The host's phone runs Krampus, Santa and the Colossus and sends them ten times a second inside the usual `g` message (`X`); the others only show them. Every phone works out what hits its own hero. The films run on every phone; when the host's film is over, it is over for all. If the host leaves, the next phone goes on with the same fight (`takeover`). More friends bring more Krampus and a stronger Colossus.

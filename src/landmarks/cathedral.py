@@ -1,4 +1,4 @@
-"""St Joseph's Cathedral, Hazratganj, from photos and its OpenStreetMap outline.
+"""Noor Cathedral of the game, Hazratganj, from photos and its OpenStreetMap outline.
 
     python3 src/landmarks/cathedral.py      then pack: cd tools/lm-pack && node pack.mjs
 
@@ -105,6 +105,12 @@ def porch(m):
     m.box(0, Z + .07, W + .1, .1, y + .02, y + .68, PLAIN, 0x1f6fb5, .3); m.box(0, Z + .13, W - .1, .04, y + .08, y + .62, PLAIN, 0x1a86c9, .35)
     for s in (-1, 1): m.box(s * (W / 2 - .62), Z + .17, 1.1, .04, y + .08, y + .62, PLAIN, 0xe06a1c if s > 0 else 0xe9d9b0, .3)
     hindi(m, '“धन्य हैं वे, जिनका हृदय निर्मल है! वे ईश्वर के दर्शन करेंगे।”', 0, y + .35, Z + .165, .50, 0xffe45a)
+    # the name, standing on the canopy: gold letters on a dark board in a gold frame
+    b = y + .68
+    m.box(0, Z - .16, 9.3, .16, b + .1, b + 1.16, PLAIN, 0x14264a, .35)
+    for lo, hi in ((b + .04, b + .14), (b + 1.12, b + 1.22)): m.box(0, Z - .14, 9.5, .26, lo, hi, PLAIN, 0xe0b040, .7)
+    for s in (-1, 1): m.box(s * 4.7, Z - .14, .12, .26, b + .04, b + 1.22, PLAIN, 0xe0b040, .7); m.box(s * 3, Z - .5, .1, .7, y + .3, b + .5, PLAIN, 0x3a3f4a, .3)
+    m.text('NOOR CATHEDRAL', 0, Z - .07, b + .33, .62, 0xffdc7a, .12, gloss=.95)
 
 
 def podium(m):

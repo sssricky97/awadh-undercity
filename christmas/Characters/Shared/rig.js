@@ -114,7 +114,7 @@ export class Animator {
   play(n, o = {}) {
     if (!this.clips[n]) throw new Error('clip ' + n);
     if (this.name === n && !o.restart && this.clip.loop) { if (o.rate) this.rate = o.rate; return; }
-    copy(this.from, this.out); this.name = n; this.t = o.at || 0; this.k = 0; this.bl = o.blend === undefined ? this.clip.blend : o.blend; this.rate = o.rate || 1; this.done = false;
+    copy(this.from, this.out); this.name = n; this.n = (this.n || 0) + 1; this.t = o.at || 0; this.k = 0; this.bl = o.blend === undefined ? this.clip.blend : o.blend; this.rate = o.rate || 1; this.done = false;
   }
   hit(x, z, f = 1) { this.kv.x += z * 5 * f; this.kv.z -= x * 5 * f; }   /* a blow from outside shakes the upper body, whatever clip runs */
   update(dt) {
