@@ -1,4 +1,4 @@
-const OK_ORIG=/^https:\/\/(sssricky97\.github\.io|[a-z0-9-]+\.claudeusercontent\.com|claude\.ai)$/;
+const OK_ORIG=/^https:\/\/((?:www\.)?awadhundercity\.com|(?:[a-z0-9-]+\.)?awadhundercity\.pages\.dev|sssricky97\.github\.io|[a-z0-9-]+\.claudeusercontent\.com|claude\.ai)$/;
 const day=()=>new Date(Date.now()+5.5*3600e3).toISOString().slice(0,10);
 const cors=o=>({'Access-Control-Allow-Origin':o&&OK_ORIG.test(o)?o:'https://sssricky97.github.io','Access-Control-Allow-Methods':'GET,POST,OPTIONS','Access-Control-Allow-Headers':'Content-Type','Vary':'Origin'});
 const J=(d,h,s=200)=>new Response(JSON.stringify(d),{status:s,headers:{...h,'Content-Type':'application/json','Cache-Control':'no-store'}});

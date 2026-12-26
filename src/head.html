@@ -2,10 +2,22 @@
 <html lang="hi">
 <head>
 <meta charset="utf-8">
+<script>
+/* The game lives on awadhundercity.com. The old address hands the player's save (money, bikes, name) over in the link and opens the new one;
+   it does so only when the new one answers, so nobody is left without a game. ?purana=1 stays on the old address. */
+(function(){var H=location.hostname,L=localStorage,N='https://awadhundercity.com/',O='https://sssricky97.github.io';
+function pack(){var o={},k,i,v;for(i=0;i<L.length;i++){k=L.key(i);if(/^(lr|xm)-/.test(k)){v=L.getItem(k);if(v.length<60000)o[k]=v}}return encodeURIComponent(JSON.stringify(o))}
+try{if(H==='sssricky97.github.io'){if(/[?&]purana=1/.test(location.search)||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone)return;
+  var c=new AbortController(),t=setTimeout(function(){c.abort()},4000);
+  fetch(N+'ping.txt',{signal:c.signal,cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(x){clearTimeout(t);if(x.trim()!=='awadh')return;var m=document.createElement('meta');m.name='referrer';m.content='origin';document.head.appendChild(m);location.replace(N+location.search+'#sv='+pack())}).catch(function(){})}
+else if(location.hash.indexOf('#sv=')===0){var h=location.hash.slice(4),s=null;history.replaceState(null,'',location.pathname+location.search);
+  /* only from the old address, and only once: the save with the fuller purse stays, whole, so that name and rank never get mixed */
+  if(document.referrer.indexOf(O)===0&&!L.getItem('lr-moved')){s=JSON.parse(decodeURIComponent(h));if(+(s['lr-purse']||0)>=+(L.getItem('lr-purse')||0))for(var k in s)if(/^(lr|xm)-/.test(k)&&typeof s[k]==='string')L.setItem(k,s[k]);L.setItem('lr-moved','1')}}}catch(e){}})();
+</script>
 <title>Awadh Undercity – Lucknow ka Free 3D Bike Game | GTA-style Browser Game</title>
 <meta name="description" content="Lucknow ki galiyon mein bike chalao, race jeeto, police chase se bhaago aur Rumi Darwaza par danavon se lado. Free 3D game – phone aur browser par, bina download.">
 <meta name="keywords" content="Lucknow game, Lucknow bike game, Awadh Undercity, GTA style Indian game, Rumi Darwaza game, Hazratganj, free browser game, mobile bike race game, Lucknow ka game">
-<link rel="canonical" href="https://sssricky97.github.io/awadh-undercity/">
+<link rel="canonical" href="https://awadhundercity.com/">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#0b1020">
 <link rel="icon" type="image/png" href="data/favicon.png">
@@ -16,16 +28,16 @@
 <meta property="og:locale" content="hi_IN">
 <meta property="og:title" content="Awadh Undercity – Lucknow ka Free 3D Game">
 <meta property="og:description" content="Race, police chase aur Rumi Darwaza par danavon se ladaai. Phone par free khelo – bina download.">
-<meta property="og:url" content="https://sssricky97.github.io/awadh-undercity/">
-<meta property="og:image" content="https://sssricky97.github.io/awadh-undercity/data/og.jpg">
+<meta property="og:url" content="https://awadhundercity.com/">
+<meta property="og:image" content="https://awadhundercity.com/data/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Awadh Undercity game: Lucknow ki raat mein Rumi Darwaza ke paas bada danav">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Awadh Undercity – Lucknow ka Free 3D Game">
 <meta name="twitter:description" content="Race, police chase aur danavon se ladaai. Phone par free khelo.">
-<meta name="twitter:image" content="https://sssricky97.github.io/awadh-undercity/data/og.jpg">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Awadh Undercity", "alternateName": ["Lucknow game", "Lucknow Rush", "Awadh Undercity game"], "url": "https://sssricky97.github.io/awadh-undercity/", "image": "https://sssricky97.github.io/awadh-undercity/data/og.jpg", "description": "Lucknow ki galiyon mein bike chalao, race jeeto, police chase se bhaago aur Rumi Darwaza par danavon se lado. Free 3D game – phone aur browser par, bina download.", "inLanguage": ["hi", "en"], "genre": ["Racing", "Action", "Open world"], "gamePlatform": ["Web browser", "Android", "iOS"], "applicationCategory": "Game", "operatingSystem": "Any", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "INR"}, "author": {"@type": "Person", "name": "Ricky", "url": "https://rickylaserart.com"}, "keywords": "Lucknow game, Lucknow bike game, Rumi Darwaza, Hazratganj, Bara Imambara, Indian GTA style game, free browser game, Awadh", "contentLocation": {"@type": "Place", "name": "Lucknow, Uttar Pradesh, India"}}</script>
+<meta name="twitter:image" content="https://awadhundercity.com/data/og.jpg">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Awadh Undercity", "alternateName": ["Lucknow game", "Lucknow Rush", "Awadh Undercity game"], "url": "https://awadhundercity.com/", "image": "https://awadhundercity.com/data/og.jpg", "description": "Lucknow ki galiyon mein bike chalao, race jeeto, police chase se bhaago aur Rumi Darwaza par danavon se lado. Free 3D game – phone aur browser par, bina download.", "inLanguage": ["hi", "en"], "genre": ["Racing", "Action", "Open world"], "gamePlatform": ["Web browser", "Android", "iOS"], "applicationCategory": "Game", "operatingSystem": "Any", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "INR"}, "author": {"@type": "Person", "name": "Ricky", "url": "https://rickylaserart.com"}, "keywords": "Lucknow game, Lucknow bike game, Rumi Darwaza, Hazratganj, Bara Imambara, Indian GTA style game, free browser game, Awadh", "contentLocation": {"@type": "Place", "name": "Lucknow, Uttar Pradesh, India"}}</script>
 <meta name="claude:search" content="A playable 3D browser game prototype: ride a delivery motorbike through central Lucknow, laid out from real OpenStreetMap streets, with landmarks such as Rumi Darwaza, Bara Imambara, the Husainabad clock tower, Hazratganj, Vidhan Sabha and Charbagh station. Has a timed hot-kebab delivery mode, a landmark tour, a giant-fighting rescue mode called Raat-e-Qayamat, races, four bikes, street food carts, horse carriages, police checkpoints, police bike and SUV chases, a night wedding procession with fireworks, the Gomti riverfront, an airport, traffic, cows, a horn, touch and keyboard controls and bike feel sliders. Afternoon, sunset or night lighting. Similar to an open-world arcade driving game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Modak&family=Cinzel:wght@700;900&family=Outfit:wght@400;500;600;700&display=swap">

@@ -2,10 +2,22 @@
 <html lang="hi">
 <head>
 <meta charset="utf-8">
+<script>
+/* The game lives on awadhundercity.com. The old address hands the player's save (money, bikes, name) over in the link and opens the new one;
+   it does so only when the new one answers, so nobody is left without a game. ?purana=1 stays on the old address. */
+(function(){var H=location.hostname,L=localStorage,N='https://awadhundercity.com/',O='https://sssricky97.github.io';
+function pack(){var o={},k,i,v;for(i=0;i<L.length;i++){k=L.key(i);if(/^(lr|xm)-/.test(k)){v=L.getItem(k);if(v.length<60000)o[k]=v}}return encodeURIComponent(JSON.stringify(o))}
+try{if(H==='sssricky97.github.io'){if(/[?&]purana=1/.test(location.search)||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone)return;
+  var c=new AbortController(),t=setTimeout(function(){c.abort()},4000);
+  fetch(N+'ping.txt',{signal:c.signal,cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(x){clearTimeout(t);if(x.trim()!=='awadh')return;var m=document.createElement('meta');m.name='referrer';m.content='origin';document.head.appendChild(m);location.replace(N+location.search+'#sv='+pack())}).catch(function(){})}
+else if(location.hash.indexOf('#sv=')===0){var h=location.hash.slice(4),s=null;history.replaceState(null,'',location.pathname+location.search);
+  /* only from the old address, and only once: the save with the fuller purse stays, whole, so that name and rank never get mixed */
+  if(document.referrer.indexOf(O)===0&&!L.getItem('lr-moved')){s=JSON.parse(decodeURIComponent(h));if(+(s['lr-purse']||0)>=+(L.getItem('lr-purse')||0))for(var k in s)if(/^(lr|xm)-/.test(k)&&typeof s[k]==='string')L.setItem(k,s[k]);L.setItem('lr-moved','1')}}}catch(e){}})();
+</script>
 <title>Awadh Undercity – Lucknow ka Free 3D Bike Game | GTA-style Browser Game</title>
 <meta name="description" content="Lucknow ki galiyon mein bike chalao, race jeeto, police chase se bhaago aur Rumi Darwaza par danavon se lado. Free 3D game – phone aur browser par, bina download.">
 <meta name="keywords" content="Lucknow game, Lucknow bike game, Awadh Undercity, GTA style Indian game, Rumi Darwaza game, Hazratganj, free browser game, mobile bike race game, Lucknow ka game">
-<link rel="canonical" href="https://sssricky97.github.io/awadh-undercity/">
+<link rel="canonical" href="https://awadhundercity.com/">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#0b1020">
 <link rel="icon" type="image/png" href="data/favicon.png">
@@ -16,16 +28,16 @@
 <meta property="og:locale" content="hi_IN">
 <meta property="og:title" content="Awadh Undercity – Lucknow ka Free 3D Game">
 <meta property="og:description" content="Race, police chase aur Rumi Darwaza par danavon se ladaai. Phone par free khelo – bina download.">
-<meta property="og:url" content="https://sssricky97.github.io/awadh-undercity/">
-<meta property="og:image" content="https://sssricky97.github.io/awadh-undercity/data/og.jpg">
+<meta property="og:url" content="https://awadhundercity.com/">
+<meta property="og:image" content="https://awadhundercity.com/data/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Awadh Undercity game: Lucknow ki raat mein Rumi Darwaza ke paas bada danav">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Awadh Undercity – Lucknow ka Free 3D Game">
 <meta name="twitter:description" content="Race, police chase aur danavon se ladaai. Phone par free khelo.">
-<meta name="twitter:image" content="https://sssricky97.github.io/awadh-undercity/data/og.jpg">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Awadh Undercity", "alternateName": ["Lucknow game", "Lucknow Rush", "Awadh Undercity game"], "url": "https://sssricky97.github.io/awadh-undercity/", "image": "https://sssricky97.github.io/awadh-undercity/data/og.jpg", "description": "Lucknow ki galiyon mein bike chalao, race jeeto, police chase se bhaago aur Rumi Darwaza par danavon se lado. Free 3D game – phone aur browser par, bina download.", "inLanguage": ["hi", "en"], "genre": ["Racing", "Action", "Open world"], "gamePlatform": ["Web browser", "Android", "iOS"], "applicationCategory": "Game", "operatingSystem": "Any", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "INR"}, "author": {"@type": "Person", "name": "Ricky", "url": "https://rickylaserart.com"}, "keywords": "Lucknow game, Lucknow bike game, Rumi Darwaza, Hazratganj, Bara Imambara, Indian GTA style game, free browser game, Awadh", "contentLocation": {"@type": "Place", "name": "Lucknow, Uttar Pradesh, India"}}</script>
+<meta name="twitter:image" content="https://awadhundercity.com/data/og.jpg">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Awadh Undercity", "alternateName": ["Lucknow game", "Lucknow Rush", "Awadh Undercity game"], "url": "https://awadhundercity.com/", "image": "https://awadhundercity.com/data/og.jpg", "description": "Lucknow ki galiyon mein bike chalao, race jeeto, police chase se bhaago aur Rumi Darwaza par danavon se lado. Free 3D game – phone aur browser par, bina download.", "inLanguage": ["hi", "en"], "genre": ["Racing", "Action", "Open world"], "gamePlatform": ["Web browser", "Android", "iOS"], "applicationCategory": "Game", "operatingSystem": "Any", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "INR"}, "author": {"@type": "Person", "name": "Ricky", "url": "https://rickylaserart.com"}, "keywords": "Lucknow game, Lucknow bike game, Rumi Darwaza, Hazratganj, Bara Imambara, Indian GTA style game, free browser game, Awadh", "contentLocation": {"@type": "Place", "name": "Lucknow, Uttar Pradesh, India"}}</script>
 <meta name="claude:search" content="A playable 3D browser game prototype: ride a delivery motorbike through central Lucknow, laid out from real OpenStreetMap streets, with landmarks such as Rumi Darwaza, Bara Imambara, the Husainabad clock tower, Hazratganj, Vidhan Sabha and Charbagh station. Has a timed hot-kebab delivery mode, a landmark tour, a giant-fighting rescue mode called Raat-e-Qayamat, races, four bikes, street food carts, horse carriages, police checkpoints, police bike and SUV chases, a night wedding procession with fireworks, the Gomti riverfront, an airport, traffic, cows, a horn, touch and keyboard controls and bike feel sliders. Afternoon, sunset or night lighting. Similar to an open-world arcade driving game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Modak&family=Cinzel:wght@700;900&family=Outfit:wght@400;500;600;700&display=swap">
@@ -3574,7 +3586,7 @@ function rbSmash(n,o,k){if(!n.dyn||BK!=='sb'&&BK!=='ng'||Math.abs(P.v)<11)return
 function atkHit(f,M,p){const a=ATK.on;if(!a||!a.j||a.j.k!=='hit'||a.j.kd)return false;const r=rel(ME,a);if(Math.sign(r[0])!==f.sd||Math.abs(r[0])>M.r+.9||Math.abs(r[1])>M.f+.9||r[2]>1.6)return false;
   const s=f.sd,cx=Math.cos(p.h)*s,cz=-Math.sin(p.h)*s,j=a.j,k=f.mv==='kick'||f.mv==='chain'?8.5:6.5;Object.assign(j,{kd:1,kt:0,vx:cx*k+P.vx*.5,vz:cz*k+P.vz*.5,spin:rr(-6,6),l:0,d:1});
   dmBlow(ME,a,f.mv,cx,cz,(p.x+a.x)/2,(p.z+a.z)/2);at3(f.mv==='kick'||f.mv==='fist'?'thud':'hit',a.x,a.z,1,{ref:20});shout(a,1,rr(1.1,1.3));pow3(a.x,1.8,a.z,'K.O.!','ko');G.ko=(G.ko||0)+1;slowmo(.35,1.5);toast(pick(['Hawa-baaz ko hawa mein hi gira diya!','Pehle hi thok diya!','Mukka maarne aaya tha, khud ud gaya!']),false,1600);return true}
-const STATS='https://awadh-stats.rickycreation97.workers.dev',STON=(/(^|\.)github\.io$/.test(location.hostname)||!!window.LR_TRK)&&!navigator.webdriver&&!/bot|crawl|spider|slurp|Google-InspectionTool|Googlebot|HeadlessChrome|Lighthouse|PTST|facebookexternalhit|WhatsApp/i.test(navigator.userAgent);
+const STATS='https://awadh-stats.rickycreation97.workers.dev',STON=(/(^|\.)github\.io$|^(www\.)?awadhundercity\.com$/.test(location.hostname)||!!window.LR_TRK)&&!navigator.webdriver&&!/bot|crawl|spider|slurp|Google-InspectionTool|Googlebot|HeadlessChrome|Lighthouse|PTST|facebookexternalhit|WhatsApp/i.test(navigator.userAgent);
 const SU=(()=>{let u=store.get('lr-uid');if(typeof u!=='string'||!/^[a-z0-9]{8,40}$/.test(u)){u=(Math.random().toString(36).slice(2)+Date.now().toString(36)).replace(/[^a-z0-9]/g,'').slice(0,20);store.set('lr-uid',u)}return u})();
 function trk(e){if(!STON)return;try{fetch(STATS+'/e',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({u:SU,e}),keepalive:true}).catch(()=>{})}catch(_){}}
 const LK={me:store.get('lr-liked')?1:0,n:null};
@@ -3582,7 +3594,7 @@ function lkUi(){const b=$('like');if(!b)return;b.classList.toggle('on',!!LK.me);
 setTimeout(()=>{trk('open');lkUi();if(STON)fetch(STATS+'/likes?u='+SU).then(r=>r.json()).then(d=>{if(typeof d.n==='number')LK.n=d.n;if(d.me){LK.me=1;store.set('lr-liked',1)}lkUi()}).catch(()=>{});
  $('like').addEventListener('click',()=>{const b=$('like');b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');if(LK.me)return;LK.me=1;store.set('lr-liked',1);if(LK.n!=null)LK.n++;lkUi();trk('like');
   if(STON)fetch(STATS+'/like',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({u:SU})}).then(r=>r.json()).then(d=>{if(typeof d.n==='number'){LK.n=d.n;lkUi()}}).catch(()=>{})})},0);
-const SH={k:'',u:'https://sssricky97.github.io/awadh-undercity/'};
+const SH={k:'',u:'https://awadhundercity.com/'};
 function ovxUi(){const l=$('olk'),m=$('omp');l.hidden=!!LK.me;l.classList.remove('on');l.textContent='🤍 Pasand aaya? Like karo';m.hidden=!(G.kind==='dev'&&!MP.on)}
 setTimeout(()=>{$('olk').addEventListener('click',()=>{if(!LK.me)$('like').click();const l=$('olk');l.classList.add('on');l.textContent='❤️ Shukriya!';trk('like_end')});
  $('omp').addEventListener('click',()=>{trk('mp_end');$('tomenu').click();setTimeout(()=>{if(G.mode==='menu')mpOpen()},400)})},0);
@@ -4325,7 +4337,7 @@ setTimeout(()=>{avBtn();$('avb').addEventListener('click',()=>{audioOn();sfx('me
 /* ---- Doston ke saath: rooms of 2-4 riders. A room is a 4-letter code on our Cloudflare worker; each rider sends where he is and what he is doing, the others draw him */
 const HAL={on:0,want:0,tt:0,t0:0,n:0,pl:0,ex:[],fd:[]}; /* the public night, see "Sabke saath" */
 const MP={on:0,hall:0,ws:null,id:0,host:0,code:'',peers:new Map(),st:'',tx:0,go:null,want:null,URL:window.MP_URL||(location.hostname==='prashantshuklaa.github.io'?'wss://awadh-rooms.awadh-yodhas.workers.dev':'wss://awadh-rooms.rickycreation97.workers.dev')};
-const MPA='ABCDEFGHJKMNPQRSTUVWXYZ23456789',MPLINK=/\.github\.io$/.test(location.hostname)?location.origin+location.pathname.replace(/index\.html$/,''):'https://sssricky97.github.io/awadh-undercity/';
+const MPA='ABCDEFGHJKMNPQRSTUVWXYZ23456789',MPLINK=location.hostname==='prashantshuklaa.github.io'?location.origin+location.pathname.replace(/index\.html$/,''):'https://awadhundercity.com/';
 function mpCode(){let s='';for(let i=0;i<4;i++)s+=MPA[Math.random()*MPA.length|0];return s}
 function mpAv(){return{tp:AV.tp,pt:AV.pt,ht:AV.ht,gl:AV.gl,gm:AV.gm,tl:ydTi(),mo:YD.mo,fr:YD.fr,tr:YD.tr,bp:YD.pt}}
 function mpSay(t){const e=$('mpst');if(e)e.textContent=t}

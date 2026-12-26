@@ -2608,7 +2608,7 @@ function rbSmash(n,o,k){if(!n.dyn||BK!=='sb'&&BK!=='ng'||Math.abs(P.v)<11)return
 function atkHit(f,M,p){const a=ATK.on;if(!a||!a.j||a.j.k!=='hit'||a.j.kd)return false;const r=rel(ME,a);if(Math.sign(r[0])!==f.sd||Math.abs(r[0])>M.r+.9||Math.abs(r[1])>M.f+.9||r[2]>1.6)return false;
   const s=f.sd,cx=Math.cos(p.h)*s,cz=-Math.sin(p.h)*s,j=a.j,k=f.mv==='kick'||f.mv==='chain'?8.5:6.5;Object.assign(j,{kd:1,kt:0,vx:cx*k+P.vx*.5,vz:cz*k+P.vz*.5,spin:rr(-6,6),l:0,d:1});
   dmBlow(ME,a,f.mv,cx,cz,(p.x+a.x)/2,(p.z+a.z)/2);at3(f.mv==='kick'||f.mv==='fist'?'thud':'hit',a.x,a.z,1,{ref:20});shout(a,1,rr(1.1,1.3));pow3(a.x,1.8,a.z,'K.O.!','ko');G.ko=(G.ko||0)+1;slowmo(.35,1.5);toast(pick(['Hawa-baaz ko hawa mein hi gira diya!','Pehle hi thok diya!','Mukka maarne aaya tha, khud ud gaya!']),false,1600);return true}
-const STATS='https://awadh-stats.rickycreation97.workers.dev',STON=(/(^|\.)github\.io$/.test(location.hostname)||!!window.LR_TRK)&&!navigator.webdriver&&!/bot|crawl|spider|slurp|Google-InspectionTool|Googlebot|HeadlessChrome|Lighthouse|PTST|facebookexternalhit|WhatsApp/i.test(navigator.userAgent);
+const STATS='https://awadh-stats.rickycreation97.workers.dev',STON=(/(^|\.)github\.io$|^(www\.)?awadhundercity\.com$/.test(location.hostname)||!!window.LR_TRK)&&!navigator.webdriver&&!/bot|crawl|spider|slurp|Google-InspectionTool|Googlebot|HeadlessChrome|Lighthouse|PTST|facebookexternalhit|WhatsApp/i.test(navigator.userAgent);
 const SU=(()=>{let u=store.get('lr-uid');if(typeof u!=='string'||!/^[a-z0-9]{8,40}$/.test(u)){u=(Math.random().toString(36).slice(2)+Date.now().toString(36)).replace(/[^a-z0-9]/g,'').slice(0,20);store.set('lr-uid',u)}return u})();
 function trk(e){if(!STON)return;try{fetch(STATS+'/e',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({u:SU,e}),keepalive:true}).catch(()=>{})}catch(_){}}
 const LK={me:store.get('lr-liked')?1:0,n:null};
@@ -2616,7 +2616,7 @@ function lkUi(){const b=$('like');if(!b)return;b.classList.toggle('on',!!LK.me);
 setTimeout(()=>{trk('open');lkUi();if(STON)fetch(STATS+'/likes?u='+SU).then(r=>r.json()).then(d=>{if(typeof d.n==='number')LK.n=d.n;if(d.me){LK.me=1;store.set('lr-liked',1)}lkUi()}).catch(()=>{});
  $('like').addEventListener('click',()=>{const b=$('like');b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');if(LK.me)return;LK.me=1;store.set('lr-liked',1);if(LK.n!=null)LK.n++;lkUi();trk('like');
   if(STON)fetch(STATS+'/like',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({u:SU})}).then(r=>r.json()).then(d=>{if(typeof d.n==='number'){LK.n=d.n;lkUi()}}).catch(()=>{})})},0);
-const SH={k:'',u:'https://sssricky97.github.io/awadh-undercity/'};
+const SH={k:'',u:'https://awadhundercity.com/'};
 function ovxUi(){const l=$('olk'),m=$('omp');l.hidden=!!LK.me;l.classList.remove('on');l.textContent='🤍 Pasand aaya? Like karo';m.hidden=!(G.kind==='dev'&&!MP.on)}
 setTimeout(()=>{$('olk').addEventListener('click',()=>{if(!LK.me)$('like').click();const l=$('olk');l.classList.add('on');l.textContent='❤️ Shukriya!';trk('like_end')});
  $('omp').addEventListener('click',()=>{trk('mp_end');$('tomenu').click();setTimeout(()=>{if(G.mode==='menu')mpOpen()},400)})},0);
@@ -3359,7 +3359,7 @@ setTimeout(()=>{avBtn();$('avb').addEventListener('click',()=>{audioOn();sfx('me
 /* ---- Doston ke saath: rooms of 2-4 riders. A room is a 4-letter code on our Cloudflare worker; each rider sends where he is and what he is doing, the others draw him */
 const HAL={on:0,want:0,tt:0,t0:0,n:0,pl:0,ex:[],fd:[]}; /* the public night, see "Sabke saath" */
 const MP={on:0,hall:0,ws:null,id:0,host:0,code:'',peers:new Map(),st:'',tx:0,go:null,want:null,URL:window.MP_URL||(location.hostname==='prashantshuklaa.github.io'?'wss://awadh-rooms.awadh-yodhas.workers.dev':'wss://awadh-rooms.rickycreation97.workers.dev')};
-const MPA='ABCDEFGHJKMNPQRSTUVWXYZ23456789',MPLINK=/\.github\.io$/.test(location.hostname)?location.origin+location.pathname.replace(/index\.html$/,''):'https://sssricky97.github.io/awadh-undercity/';
+const MPA='ABCDEFGHJKMNPQRSTUVWXYZ23456789',MPLINK=location.hostname==='prashantshuklaa.github.io'?location.origin+location.pathname.replace(/index\.html$/,''):'https://awadhundercity.com/';
 function mpCode(){let s='';for(let i=0;i<4;i++)s+=MPA[Math.random()*MPA.length|0];return s}
 function mpAv(){return{tp:AV.tp,pt:AV.pt,ht:AV.ht,gl:AV.gl,gm:AV.gm,tl:ydTi(),mo:YD.mo,fr:YD.fr,tr:YD.tr,bp:YD.pt}}
 function mpSay(t){const e=$('mpst');if(e)e.textContent=t}

@@ -1,0 +1,7 @@
+/ping.txt
+  Access-Control-Allow-Origin: *
+  Cache-Control: no-store
+/data/*
+  Cache-Control: public, max-age=600
+/christmas/*
+  Cache-Control: public, max-age=600

@@ -2,7 +2,7 @@ import{Hall,Lobby,look}from'./hall.js';
 import{Player,Board,yodha,RMIN}from'./yodha.js';
 export{Hall,Lobby,Player,Board};
 // Awadh Undercity: rooms for 2-4 friends. A room is a code; the Durable Object relays each player's state to the others.
-const OK=/^https:\/\/((?:sssricky97|prashantshuklaa)\.github\.io|[a-z0-9-]+\.claudeusercontent\.com|claude\.ai|localhost(:\d+)?)$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
+const OK=/^https:\/\/((?:www\.)?awadhundercity\.com|(?:[a-z0-9-]+\.)?awadhundercity\.pages\.dev|(?:sssricky97|prashantshuklaa)\.github\.io|[a-z0-9-]+\.claudeusercontent\.com|claude\.ai|localhost(:\d+)?)$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
 const KEYS=['hero','didi','aunty','uncle','jacket'],MAX=4;
 const clean=s=>String(s||'').replace(/[<>&"'\\]/g,'').slice(0,12).trim();
 /* what friends may tell each other; hi, join, bye, full and pong only ever come from here. HOST: only from the one who started the room */
